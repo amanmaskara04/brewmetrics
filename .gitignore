@@ -1,0 +1,21 @@
+# environments & secrets
+.venv/
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# data (regenerate with the pipeline; dunnhumby must be downloaded from source)
+data/raw/
+data/processed/
+.pgdata/
+
+# Power BI temp/backup files
+powerbi/*.pbix.bak
+powerbi/~$*
+
+# Power BI Desktop local state & data cache (PBIP)
+powerbi/**/.pbi/localSettings.json
+powerbi/**/.pbi/cache.abf
+powerbi/.schema_cache/

@@ -1,0 +1,115 @@
+table elasticity
+	lineageTag: 6fdd1fe5-77b8-5326-90e4-a0a2e220967e
+
+	measure 'Estimated Elasticity' = AVERAGE ( elasticity[elasticity] )
+		formatString: 0.00
+		displayFolder: RGM
+		lineageTag: 4158218c-d78d-5cfe-b2db-4e17436e22a4
+
+	measure 'Planted Elasticity' = AVERAGE ( elasticity[true_elasticity] )
+		formatString: 0.00
+		displayFolder: RGM
+		lineageTag: cf5e59d0-ea49-52d8-acfd-0c66d2821564
+
+	measure 'Estimated Promo Lift' = AVERAGE ( elasticity[promo_lift_pct] )
+		formatString: 0.0%
+		displayFolder: RGM
+		lineageTag: ba92f14f-a0a6-56b5-83df-86f802966a24
+
+	measure 'Planted Promo Lift' = AVERAGE ( elasticity[true_promo_lift_pct] )
+		formatString: 0.0%
+		displayFolder: RGM
+		lineageTag: 8e5b23e4-80d5-56f8-afef-372ed96b5922
+
+	column tier
+		dataType: string
+		lineageTag: 47303a4f-32dd-56da-a0a8-96a8454e1f03
+		summarizeBy: none
+		sourceColumn: tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column elasticity
+		dataType: double
+		formatString: 0.00
+		lineageTag: 2b42467f-13e6-5d68-8042-590b50bf3604
+		summarizeBy: none
+		sourceColumn: elasticity
+
+		annotation SummarizationSetBy = Automatic
+
+	column ci_low
+		dataType: double
+		formatString: 0.00
+		lineageTag: 63c950c7-2b1e-53c6-a28a-c533b37607e5
+		summarizeBy: none
+		sourceColumn: ci_low
+
+		annotation SummarizationSetBy = Automatic
+
+	column ci_high
+		dataType: double
+		formatString: 0.00
+		lineageTag: 2f8e51e2-9b39-5ad0-99a1-d2c59805e239
+		summarizeBy: none
+		sourceColumn: ci_high
+
+		annotation SummarizationSetBy = Automatic
+
+	column true_elasticity
+		dataType: double
+		formatString: 0.00
+		lineageTag: 1162b639-1a00-540b-8aaf-bde5b6cb3762
+		summarizeBy: none
+		sourceColumn: true_elasticity
+
+		annotation SummarizationSetBy = Automatic
+
+	column promo_lift_pct
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 9c850215-866a-531c-abe8-cb26ab46cb2d
+		summarizeBy: none
+		sourceColumn: promo_lift_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column true_promo_lift_pct
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 98aef1e9-8eb0-5d0e-b40f-3c0ea99926d1
+		summarizeBy: none
+		sourceColumn: true_promo_lift_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_obs
+		dataType: int64
+		formatString: 0
+		lineageTag: 2c6c0c61-2d53-55b7-905a-d2dfc73d4f80
+		summarizeBy: none
+		sourceColumn: n_obs
+
+		annotation SummarizationSetBy = Automatic
+
+	column r2
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 463e8734-9be9-576c-8343-f59342d1fa84
+		summarizeBy: none
+		sourceColumn: r2
+
+		annotation SummarizationSetBy = Automatic
+
+	partition elasticity = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(pServer, pDatabase),
+				    Data = Source{[Schema="bi",Item="elasticity"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"tier", "elasticity", "ci_low", "ci_high", "true_elasticity", "promo_lift_pct", "true_promo_lift_pct", "n_obs", "r2"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"tier", type text}, {"elasticity", type number}, {"ci_low", type number}, {"ci_high", type number}, {"true_elasticity", type number}, {"promo_lift_pct", type number}, {"true_promo_lift_pct", type number}, {"n_obs", Int64.Type}, {"r2", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

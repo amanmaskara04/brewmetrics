@@ -1,0 +1,32 @@
+table dim_warehouse
+	lineageTag: 09374ad3-91af-5aac-b325-54659f6ce7f9
+
+	column warehouse_id
+		dataType: int64
+		formatString: 0
+		lineageTag: bcbd7ad7-f84c-5470-b829-d596ede53b7e
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_name
+		dataType: string
+		lineageTag: 18b2eb96-6956-5510-96c9-c019ae933682
+		summarizeBy: none
+		sourceColumn: warehouse_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_warehouse = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(pServer, pDatabase),
+				    Data = Source{[Schema="bi",Item="dim_warehouse"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"warehouse_id", "warehouse_name"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"warehouse_id", Int64.Type}, {"warehouse_name", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

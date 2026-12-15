@@ -1,0 +1,54 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "rgm_03",
+  "position": {
+    "x": 545,
+    "y": 72,
+    "z": 3000,
+    "width": 233,
+    "height": 84,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "card",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "discount_caps"
+                    }
+                  },
+                  "Property": "Sim Volume Change %"
+                }
+              },
+              "queryRef": "discount_caps.Sim Volume Change %",
+              "nativeQueryRef": "Sim Volume Change %",
+              "displayName": "Volume vs no promo"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "categoryLabels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

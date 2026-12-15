@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: b2b-pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${PGUSER}
+      POSTGRES_PASSWORD: ${PGPASSWORD}
+      POSTGRES_DB: ${PGDATABASE}
+    ports:
+      - "${PGPORT}:5432"
+    volumes:
+      - b2b_pgdata:/var/lib/postgresql/data   # lives inside Docker's disk on D:\Docker
+    command: >
+      postgres -c shared_buffers=256MB -c work_mem=32MB -c maintenance_work_mem=256MB
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+
+volumes:
+  b2b_pgdata:

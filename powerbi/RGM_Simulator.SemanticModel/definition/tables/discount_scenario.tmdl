@@ -1,0 +1,17 @@
+table discount_scenario
+	lineageTag: 3d485db9-b2fe-5a6e-9b1c-51c7f956a352
+
+	column 'Discount %'
+		dataType: double
+		formatString: 0%
+		lineageTag: a34eb8b4-b177-5542-b5e7-cff1f319926f
+		summarizeBy: none
+		sourceColumn: [Discount %]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition discount_scenario = calculated
+		mode: import
+		source = SELECTCOLUMNS ( GENERATESERIES ( 0, 40, 1 ), "Discount %", [Value] / 100 )
+
+	annotation PBI_Id = 578a38f2bbd853cf9be4f02cdae01bf1

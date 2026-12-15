@@ -1,0 +1,54 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "supply_05",
+  "position": {
+    "x": 1016,
+    "y": 72,
+    "z": 5000,
+    "width": 242,
+    "height": 84,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "card",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "forecast_weekly"
+                    }
+                  },
+                  "Property": "Naive WAPE"
+                }
+              },
+              "queryRef": "forecast_weekly.Naive WAPE",
+              "nativeQueryRef": "Naive WAPE",
+              "displayName": "Naive WAPE (weekly)"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "categoryLabels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

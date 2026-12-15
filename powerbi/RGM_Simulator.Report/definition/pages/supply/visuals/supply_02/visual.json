@@ -1,0 +1,54 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "supply_02",
+  "position": {
+    "x": 266,
+    "y": 72,
+    "z": 2000,
+    "width": 242,
+    "height": 84,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "card",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "stockout_alerts"
+                    }
+                  },
+                  "Property": "Stockout Alerts"
+                }
+              },
+              "queryRef": "stockout_alerts.Stockout Alerts",
+              "nativeQueryRef": "Stockout Alerts",
+              "displayName": "SKU-warehouse alerts this weekend"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "categoryLabels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

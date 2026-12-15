@@ -1,0 +1,169 @@
+table churn_scores
+	lineageTag: 3e6819b7-c0ac-5e53-8279-dce3a6061986
+
+	measure 'Outlets Scored' = COUNTROWS ( churn_scores )
+		formatString: #,0
+		displayFolder: Churn
+		lineageTag: a6053ca4-71d5-54db-b446-a54e904112c3
+
+	measure 'Avg Churn Risk' = AVERAGE ( churn_scores[churn_prob] )
+		formatString: 0.0%
+		displayFolder: Churn
+		lineageTag: d5ce5fda-e95f-5502-9746-ebdca1af27be
+
+	measure 'High-Value At-Risk Outlets' = COUNTROWS ( at_risk_outlets )
+		formatString: #,0
+		displayFolder: Churn
+		lineageTag: 9676220f-c2f2-5b02-aba2-63ddf0f2e913
+
+	measure 'Revenue at Risk (annualised)' = SUM ( at_risk_outlets[nr_at_risk] )
+		formatString: $#,0
+		displayFolder: Churn
+		lineageTag: 0aa53407-7d4b-5a81-b629-3865e43bdaf2
+
+	column outlet_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 18940d81-80ba-5c19-a0af-23875d8873ce
+		summarizeBy: none
+		sourceColumn: outlet_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column outlet_name
+		dataType: string
+		lineageTag: 39c3fd7d-6d39-54f4-adeb-52153a6c3e62
+		summarizeBy: none
+		sourceColumn: outlet_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel
+		dataType: string
+		lineageTag: 15421716-4248-5873-a4d7-2675964e98d2
+		summarizeBy: none
+		sourceColumn: channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: f41453ea-6175-57f5-b3ce-1ae2ec30ca44
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column sales_rep
+		dataType: string
+		lineageTag: c1a32886-ea79-5e9f-ab65-3711b5a1487b
+		summarizeBy: none
+		sourceColumn: sales_rep
+
+		annotation SummarizationSetBy = Automatic
+
+	column snapshot_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: faf30098-b7e1-52bb-872a-340f5a934609
+		summarizeBy: none
+		sourceColumn: snapshot_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column churn_prob
+		dataType: double
+		formatString: 0%
+		lineageTag: f55ecee5-8b02-50dd-a98d-9b8d85d6c9b3
+		summarizeBy: none
+		sourceColumn: churn_prob
+
+		annotation SummarizationSetBy = Automatic
+
+	column risk_band
+		dataType: string
+		lineageTag: abe76e0a-5997-54f6-8969-caf4f17b450a
+		summarizeBy: none
+		sourceColumn: risk_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column value_band
+		dataType: string
+		lineageTag: 46341b52-36dd-533f-b7b0-f92b1c79c95c
+		summarizeBy: none
+		sourceColumn: value_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column priority_flag
+		dataType: boolean
+		lineageTag: 88d1808b-fd8d-5a89-a449-32591ed7c8a9
+		summarizeBy: none
+		sourceColumn: priority_flag
+
+		annotation SummarizationSetBy = Automatic
+
+	column nr_90
+		dataType: double
+		formatString: $#,0
+		lineageTag: 3223a43c-8e93-595e-bdeb-74c4f2c25156
+		summarizeBy: none
+		sourceColumn: nr_90
+
+		annotation SummarizationSetBy = Automatic
+
+	column nr_at_risk
+		dataType: double
+		formatString: $#,0
+		lineageTag: 9f368d6e-e1e0-5125-b5eb-e42326593fca
+		summarizeBy: none
+		sourceColumn: nr_at_risk
+
+		annotation SummarizationSetBy = Automatic
+
+	column recency_days
+		dataType: int64
+		formatString: 0
+		lineageTag: cd8d1a30-04df-586b-82ae-b295fc25c568
+		summarizeBy: none
+		sourceColumn: recency_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column driver_1
+		dataType: string
+		lineageTag: 9561dbe9-a875-598e-a483-219f355bce49
+		summarizeBy: none
+		sourceColumn: driver_1
+
+		annotation SummarizationSetBy = Automatic
+
+	column driver_2
+		dataType: string
+		lineageTag: 8c1b7b0d-da0c-5f29-bddc-81956c94b5f9
+		summarizeBy: none
+		sourceColumn: driver_2
+
+		annotation SummarizationSetBy = Automatic
+
+	column driver_3
+		dataType: string
+		lineageTag: f30c3ac1-c936-5f9d-bbc0-babf69fc5f5b
+		summarizeBy: none
+		sourceColumn: driver_3
+
+		annotation SummarizationSetBy = Automatic
+
+	partition churn_scores = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(pServer, pDatabase),
+				    Data = Source{[Schema="bi",Item="churn_latest"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"outlet_id", "outlet_name", "channel", "region", "sales_rep", "snapshot_date", "churn_prob", "risk_band", "value_band", "priority_flag", "nr_90", "nr_at_risk", "recency_days", "driver_1", "driver_2", "driver_3"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"outlet_id", Int64.Type}, {"outlet_name", type text}, {"channel", type text}, {"region", type text}, {"sales_rep", type text}, {"snapshot_date", type date}, {"churn_prob", type number}, {"risk_band", type text}, {"value_band", type text}, {"priority_flag", type logical}, {"nr_90", type number}, {"nr_at_risk", type number}, {"recency_days", Int64.Type}, {"driver_1", type text}, {"driver_2", type text}, {"driver_3", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,91 @@
+table dim_promo
+	lineageTag: cdb042c9-155b-5573-b942-28c781b1e61a
+
+	column promo_id
+		dataType: int64
+		formatString: 0
+		lineageTag: e60f32b0-21ec-565c-b603-20adc3692a4d
+		summarizeBy: none
+		sourceColumn: promo_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column promo_name
+		dataType: string
+		lineageTag: 0262005a-d7fa-54ca-b035-7fec2841d435
+		summarizeBy: none
+		sourceColumn: promo_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column promo_type
+		dataType: string
+		lineageTag: 931014ad-55ca-524f-bda3-cf484c1fb5bb
+		summarizeBy: none
+		sourceColumn: promo_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column discount_pct
+		dataType: double
+		formatString: 0%
+		lineageTag: 1611eba9-7155-5bc0-975f-67497cc7d04d
+		summarizeBy: none
+		sourceColumn: discount_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 885c6977-322a-51c1-b291-1c33b756f420
+		summarizeBy: none
+		sourceColumn: start_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column end_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: be96bcf7-7b74-5984-ac8b-ec13976007cf
+		summarizeBy: none
+		sourceColumn: end_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column eligible_tier
+		dataType: string
+		lineageTag: f8373014-1e8f-5fe4-96af-372001fa4c27
+		summarizeBy: none
+		sourceColumn: eligible_tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column eligible_channel
+		dataType: string
+		lineageTag: cde69749-8739-5dfd-a9b4-854c522d6138
+		summarizeBy: none
+		sourceColumn: eligible_channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column eligible_region
+		dataType: string
+		lineageTag: 9cf2d240-3ebf-5e3f-8fd1-7a625b67e1d1
+		summarizeBy: none
+		sourceColumn: eligible_region
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_promo = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(pServer, pDatabase),
+				    Data = Source{[Schema="bi",Item="dim_promo"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"promo_id", "promo_name", "promo_type", "discount_pct", "start_date", "end_date", "eligible_tier", "eligible_channel", "eligible_region"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"promo_id", Int64.Type}, {"promo_name", type text}, {"promo_type", type text}, {"discount_pct", type number}, {"start_date", type date}, {"end_date", type date}, {"eligible_tier", type text}, {"eligible_channel", type text}, {"eligible_region", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

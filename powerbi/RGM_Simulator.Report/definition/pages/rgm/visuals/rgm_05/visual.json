@@ -1,0 +1,54 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "rgm_05",
+  "position": {
+    "x": 1027,
+    "y": 72,
+    "z": 5000,
+    "width": 233,
+    "height": 84,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "card",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "discount_caps"
+                    }
+                  },
+                  "Property": "Sim GM Change %"
+                }
+              },
+              "queryRef": "discount_caps.Sim GM Change %",
+              "nativeQueryRef": "Sim GM Change %",
+              "displayName": "Gross margin vs no promo"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "categoryLabels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

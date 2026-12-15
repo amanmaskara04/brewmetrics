@@ -1,0 +1,122 @@
+table safety_stock
+	lineageTag: 9700a0f1-913a-58ce-8c27-3fd93c1eb764
+
+	measure 'Safety Stock Units' = SUM ( safety_stock[ss_units] )
+		formatString: #,0
+		displayFolder: Supply
+		lineageTag: ad1249d0-5a73-54a5-a690-d8446857ab0f
+
+	measure 'Reorder Point Units' = SUM ( safety_stock[rop_units] )
+		formatString: #,0
+		displayFolder: Supply
+		lineageTag: 033cd31d-dcf5-5666-9c14-4e6656ee084c
+
+	column warehouse_id
+		dataType: int64
+		formatString: 0
+		lineageTag: c9abcf07-51ec-5d66-a06d-d1c5a33fdd88
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sku_id
+		dataType: int64
+		formatString: 0
+		lineageTag: fbe7511f-39bb-5b8f-801a-25c9bc3ceb68
+		summarizeBy: none
+		sourceColumn: sku_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_name
+		dataType: string
+		lineageTag: 9ffd2695-fb75-5e37-9a5b-0824a243dd6c
+		summarizeBy: none
+		sourceColumn: warehouse_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column tier
+		dataType: string
+		lineageTag: 0a7f1c15-27e8-53e2-b04e-1c1069f720ac
+		summarizeBy: none
+		sourceColumn: tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_daily_demand
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 1204adc4-0f5f-5897-bbe1-41b70c1fee58
+		summarizeBy: none
+		sourceColumn: avg_daily_demand
+
+		annotation SummarizationSetBy = Automatic
+
+	column sd_daily_demand
+		dataType: double
+		formatString: #,0.00
+		lineageTag: e02724ed-a217-541a-a771-c637ccb06666
+		summarizeBy: none
+		sourceColumn: sd_daily_demand
+
+		annotation SummarizationSetBy = Automatic
+
+	column lead_time_days_mean
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 81a6a851-8f03-5138-887f-be37ff1f8373
+		summarizeBy: none
+		sourceColumn: lead_time_days_mean
+
+		annotation SummarizationSetBy = Automatic
+
+	column z
+		dataType: double
+		formatString: #,0.00
+		lineageTag: f8e7d0a7-5805-5a9d-8591-7dbd7f7966c2
+		summarizeBy: none
+		sourceColumn: z
+
+		annotation SummarizationSetBy = Automatic
+
+	column ss_units
+		dataType: double
+		formatString: #,0
+		lineageTag: 29f52a8d-ab66-5bc7-a9bf-5f12aad82655
+		summarizeBy: none
+		sourceColumn: ss_units
+
+		annotation SummarizationSetBy = Automatic
+
+	column ss_combined_units
+		dataType: double
+		formatString: #,0
+		lineageTag: 1b023a2a-98ca-567b-94da-1b72adc0f985
+		summarizeBy: none
+		sourceColumn: ss_combined_units
+
+		annotation SummarizationSetBy = Automatic
+
+	column rop_units
+		dataType: double
+		formatString: #,0
+		lineageTag: 90c42bb5-9dc0-5e7a-ac77-b9aaab5e667e
+		summarizeBy: none
+		sourceColumn: rop_units
+
+		annotation SummarizationSetBy = Automatic
+
+	partition safety_stock = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(pServer, pDatabase),
+				    Data = Source{[Schema="bi",Item="safety_stock"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"warehouse_id", "sku_id", "warehouse_name", "tier", "avg_daily_demand", "sd_daily_demand", "lead_time_days_mean", "z", "ss_units", "ss_combined_units", "rop_units"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"warehouse_id", Int64.Type}, {"sku_id", Int64.Type}, {"warehouse_name", type text}, {"tier", type text}, {"avg_daily_demand", type number}, {"sd_daily_demand", type number}, {"lead_time_days_mean", type number}, {"z", type number}, {"ss_units", type number}, {"ss_combined_units", type number}, {"rop_units", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

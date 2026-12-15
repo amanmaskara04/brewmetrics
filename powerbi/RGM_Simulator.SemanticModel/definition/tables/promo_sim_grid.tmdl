@@ -1,0 +1,109 @@
+table promo_sim_grid
+	lineageTag: 1cb4aa31-ce52-59b5-95f5-a08d5df79c0c
+
+	measure 'GM Change vs No Promo' = AVERAGE ( promo_sim_grid[delta_gm_pct] )
+		formatString: +0.0%;-0.0%
+		displayFolder: RGM
+		lineageTag: 46ed0ac2-e5fd-590b-8f80-8ed23406f5ee
+
+	column tier
+		dataType: string
+		lineageTag: d46e86b3-6356-525b-b9f8-beec46625ecf
+		summarizeBy: none
+		sourceColumn: tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column discount_pct
+		dataType: double
+		formatString: 0%
+		lineageTag: 2e94061c-652a-53f4-8a22-03c58ce78a3c
+		summarizeBy: none
+		sourceColumn: discount_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column vol_mult
+		dataType: double
+		formatString: #,0.00
+		lineageTag: d1b8d569-f483-5aa4-9889-8557a40b5adb
+		summarizeBy: none
+		sourceColumn: vol_mult
+
+		annotation SummarizationSetBy = Automatic
+
+	column sim_volume_hl
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 5a2a16ce-85e9-57ce-aa44-adbe8ebabfc1
+		summarizeBy: none
+		sourceColumn: sim_volume_hl
+
+		annotation SummarizationSetBy = Automatic
+
+	column sim_nr
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 28933451-f5a2-5b89-b188-e83af013c2de
+		summarizeBy: none
+		sourceColumn: sim_nr
+
+		annotation SummarizationSetBy = Automatic
+
+	column sim_gm
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 23e3898b-6ddd-5d59-85e5-97ca123e72c9
+		summarizeBy: none
+		sourceColumn: sim_gm
+
+		annotation SummarizationSetBy = Automatic
+
+	column delta_volume_pct
+		dataType: double
+		formatString: 0.0%
+		lineageTag: e7e0b9a2-08e6-5bb2-bcc6-a98cb3cdce89
+		summarizeBy: none
+		sourceColumn: delta_volume_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column delta_nr_pct
+		dataType: double
+		formatString: 0.0%
+		lineageTag: bed2338a-c7cc-52cc-adb1-ca37c1083cae
+		summarizeBy: none
+		sourceColumn: delta_nr_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column delta_gm_pct
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 7d329bd3-5d32-53e9-9fe9-6f9e6559e2a4
+		summarizeBy: none
+		sourceColumn: delta_gm_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column gm_pct
+		dataType: double
+		formatString: 0.0%
+		lineageTag: a6d7ad52-ac5d-535e-9595-ff93fbb888d0
+		summarizeBy: none
+		sourceColumn: gm_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	partition promo_sim_grid = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(pServer, pDatabase),
+				    Data = Source{[Schema="bi",Item="promo_sim_grid"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"tier", "discount_pct", "vol_mult", "sim_volume_hl", "sim_nr", "sim_gm", "delta_volume_pct", "delta_nr_pct", "delta_gm_pct", "gm_pct"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"tier", type text}, {"discount_pct", type number}, {"vol_mult", type number}, {"sim_volume_hl", type number}, {"sim_nr", type number}, {"sim_gm", type number}, {"delta_volume_pct", type number}, {"delta_nr_pct", type number}, {"delta_gm_pct", type number}, {"gm_pct", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

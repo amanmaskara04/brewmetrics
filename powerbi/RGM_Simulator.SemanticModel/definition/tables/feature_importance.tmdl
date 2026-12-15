@@ -1,0 +1,46 @@
+table feature_importance
+	lineageTag: e164e87d-818f-5b42-80c6-49fdd52132a2
+
+	measure 'Mean |SHAP|' = SUM ( feature_importance[mean_abs_shap] )
+		formatString: 0.000
+		displayFolder: Churn
+		lineageTag: a4dfc3cf-935d-5961-a86b-1320a114d801
+
+	column feature
+		dataType: string
+		lineageTag: 9c080adf-7d0a-5b96-9639-d0dcf44d5836
+		summarizeBy: none
+		sourceColumn: feature
+
+		annotation SummarizationSetBy = Automatic
+
+	column label
+		dataType: string
+		lineageTag: 31bebf3e-fae9-584e-b3f1-9a25f7b3e2ac
+		summarizeBy: none
+		sourceColumn: label
+
+		annotation SummarizationSetBy = Automatic
+
+	column mean_abs_shap
+		dataType: double
+		formatString: 0.000
+		lineageTag: 9b58797d-3334-5578-9218-ee8920943f63
+		summarizeBy: none
+		sourceColumn: mean_abs_shap
+
+		annotation SummarizationSetBy = Automatic
+
+	partition feature_importance = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(pServer, pDatabase),
+				    Data = Source{[Schema="bi",Item="feature_importance"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"feature", "label", "mean_abs_shap"}),
+				    Top = Table.FirstN(Table.Sort(Selected, {{"mean_abs_shap", Order.Descending}}), 10),
+				    Typed = Table.TransformColumnTypes(Top, {{"feature", type text}, {"label", type text}, {"mean_abs_shap", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

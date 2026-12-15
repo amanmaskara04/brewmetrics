@@ -1,0 +1,119 @@
+{
+  "dataset": "dunnhumby - The Complete Journey (real grocery households; NOT B2B outlets)",
+  "churn": {
+    "rows": 44055,
+    "households": 2498,
+    "snapshots": 19,
+    "base_rate": 0.1491,
+    "split": "train t<=480, valid 510-570, test 600-660 (day numbers)",
+    "test_metrics": [
+      {
+        "model": "Rule: days since last visit",
+        "roc_auc": 0.7891
+      },
+      {
+        "model": "Logistic regression",
+        "roc_auc": 0.8591
+      },
+      {
+        "model": "XGBoost",
+        "roc_auc": 0.8657,
+        "pr_auc": 0.4904,
+        "lift_top10": 3.8304
+      }
+    ],
+    "top_features": [
+      {
+        "feature": "visits_30",
+        "mean_abs_shap": 0.35370001196861267
+      },
+      {
+        "feature": "visits_90",
+        "mean_abs_shap": 0.30970001220703125
+      },
+      {
+        "feature": "recency_days",
+        "mean_abs_shap": 0.13109999895095825
+      },
+      {
+        "feature": "sd_gap",
+        "mean_abs_shap": 0.10689999908208847
+      },
+      {
+        "feature": "spend_trend_30",
+        "mean_abs_shap": 0.09650000184774399
+      },
+      {
+        "feature": "r_score",
+        "mean_abs_shap": 0.06360000371932983
+      },
+      {
+        "feature": "spend_90",
+        "mean_abs_shap": 0.061500001698732376
+      },
+      {
+        "feature": "avg_gap",
+        "mean_abs_shap": 0.05810000002384186
+      },
+      {
+        "feature": "f_score",
+        "mean_abs_shap": 0.05260000005364418
+      },
+      {
+        "feature": "spend_30",
+        "mean_abs_shap": 0.05119999870657921
+      }
+    ]
+  },
+  "elasticity": [
+    {
+      "category": "Soft drinks",
+      "segment": "National brands",
+      "elasticity": -1.541,
+      "ci_low": -1.696,
+      "ci_high": -1.385,
+      "display_lift_pct": 0.173,
+      "mailer_lift_pct": 0.415,
+      "n_products": 300,
+      "n_obs": 19015,
+      "r2": 0.661,
+      "share_weeks_discounted": 0.63
+    },
+    {
+      "category": "Soft drinks",
+      "segment": "Private brands",
+      "elasticity": -0.646,
+      "ci_low": -0.953,
+      "ci_high": -0.339,
+      "display_lift_pct": 0.014,
+      "mailer_lift_pct": 0.206,
+      "n_products": 89,
+      "n_obs": 6403,
+      "r2": 0.56,
+      "share_weeks_discounted": 0.4
+    },
+    {
+      "category": "Beer",
+      "segment": "National brands",
+      "elasticity": -1.165,
+      "ci_low": -1.604,
+      "ci_high": -0.726,
+      "display_lift_pct": -0.013,
+      "mailer_lift_pct": 0.072,
+      "n_products": 121,
+      "n_obs": 6603,
+      "r2": 0.35,
+      "share_weeks_discounted": 0.002
+    }
+  ],
+  "soft_drink_pvm": {
+    "products_in_both_periods": 384,
+    "revenue_p0": 137345.98,
+    "revenue_p1": 159708.46,
+    "volume_effect": 22823.77,
+    "mix_effect": -433.82,
+    "price_effect": -27.47,
+    "check_sum_equals_delta": true
+  },
+  "runtime_s": 12.0
+}

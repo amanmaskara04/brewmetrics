@@ -1,0 +1,121 @@
+{
+  "source": "dunnhumby - The Complete Journey (2,500 households, 711 days); https://www.dunnhumby.com/source-files/",
+  "generated_on": "2026-12-16",
+  "usage": "Shapes only (CV, skew, decay, shares). Magnitudes are rescaled to B2B outlets in config/generator.yaml.",
+  "cadence": {
+    "gap_days_all": {
+      "p10": 0.0,
+      "p25": 1.0,
+      "p50": 2.0,
+      "p75": 6.0,
+      "p90": 12.0
+    },
+    "household_median_gap_days": {
+      "p10": 2.0,
+      "p25": 3.0,
+      "p50": 5.0,
+      "p75": 8.5,
+      "p90": 16.0
+    },
+    "household_gap_cv": {
+      "p10": 0.816,
+      "p25": 0.9479,
+      "p50": 1.1435,
+      "p75": 1.4693,
+      "p90": 2.0166
+    },
+    "note": "CV of inter-visit gaps within a household -> per-outlet order-cadence noise (shape only)."
+  },
+  "basket": {
+    "basket_spend_usd": {
+      "p10": 2.79,
+      "p25": 6.99,
+      "p50": 17.18,
+      "p75": 36.39,
+      "p90": 70.782
+    },
+    "basket_items": {
+      "p10": 1.0,
+      "p25": 3.0,
+      "p50": 8.0,
+      "p75": 22.0,
+      "p90": 69.0
+    },
+    "log_basket_sd_within_household": {
+      "p10": 0.7366,
+      "p25": 0.8569,
+      "p50": 0.98,
+      "p75": 1.1128,
+      "p90": 1.2528
+    },
+    "log_basket_sd_between_households": 0.628,
+    "note": "Lognormal sigmas -> outlet-level (between) and order-level (within) basket noise."
+  },
+  "pricing": {
+    "soft_drinks": {
+      "rows": 117209,
+      "share_rows_on_promo": 0.65,
+      "promo_depth": {
+        "p10": 0.1017,
+        "p25": 0.1629,
+        "p50": 0.2723,
+        "p75": 0.4413,
+        "p90": 0.467
+      },
+      "off_promo_shelf_price_cv_top30": {
+        "p10": 0.0,
+        "p25": 0.0131,
+        "p50": 0.024,
+        "p75": 0.036,
+        "p90": 0.0491
+      },
+      "national_brand_share_rows": 0.7889
+    },
+    "beer": {
+      "rows": 17770,
+      "share_rows_on_promo": 0.0044,
+      "promo_depth": {
+        "p10": 0.0412,
+        "p25": 0.0618,
+        "p50": 0.1134,
+        "p75": 0.1668,
+        "p90": 0.2003
+      },
+      "off_promo_shelf_price_cv_top30": {
+        "p10": 0.0269,
+        "p25": 0.0413,
+        "p50": 0.0488,
+        "p75": 0.0571,
+        "p90": 0.0681
+      },
+      "national_brand_share_rows": 0.9966
+    }
+  },
+  "churn_dynamics": {
+    "silence_threshold_days": 30,
+    "n_first_silence_events": 1097,
+    "reactivation_share": 0.9793,
+    "abrupt_stop_share": 0.4613,
+    "visit_rate_vs_baseline_by_week_before_silence": {
+      "wk-1": 0.0,
+      "wk-2": 0.414,
+      "wk-3": 0.545,
+      "wk-4": 0.706,
+      "wk-5": 0.8,
+      "wk-6": 0.706,
+      "wk-7": 0.667,
+      "wk-8": 0.8
+    },
+    "spend_vs_baseline_by_week_before_silence": {
+      "wk-1": 0.0,
+      "wk-2": 0.084,
+      "wk-3": 0.183,
+      "wk-4": 0.324,
+      "wk-5": 0.427,
+      "wk-6": 0.326,
+      "wk-7": 0.287,
+      "wk-8": 0.407
+    },
+    "note": "Baseline = weeks 9-20 before the last visit (final visit excluded from the weekly windows). 'abrupt' = last-4-week visit rate >= 80% of baseline. Curve shape -> generator decline phase; abrupt share -> share of churners with no warning. CAVEAT: the panel only contains households that remained frequent shoppers over the whole 2 years (survivorship), so reactivation_share is biased up and is NOT copied into the B2B generator; only the decline *shape* is used."
+  }
+}

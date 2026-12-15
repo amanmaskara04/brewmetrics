@@ -1,0 +1,89 @@
+table forecast_weekly
+	lineageTag: 4eb9582e-ad91-50d4-8d7f-05528a68383c
+
+	measure 'Actual Units' = SUM ( forecast_weekly[actual_units] )
+		formatString: #,0
+		displayFolder: Supply
+		lineageTag: 89b48111-6fd2-539f-8879-159de36ec902
+
+	measure 'Forecast Units (4-wk rolling)' = SUM ( forecast_weekly[forecast_units] )
+		formatString: #,0
+		displayFolder: Supply
+		lineageTag: 9b696dd7-3d81-5e47-bfff-70ccb0a31f39
+
+	measure 'Forecast WAPE' = DIVIDE ( SUMX ( forecast_weekly, ABS ( forecast_weekly[actual_units] - forecast_weekly[forecast_units] ) ), [Actual Units] )
+		formatString: 0.0%
+		displayFolder: Supply
+		lineageTag: 738ff0c4-ce29-570b-969b-6d050d615a02
+
+	measure 'Naive WAPE' = DIVIDE ( SUMX ( forecast_weekly, ABS ( forecast_weekly[actual_units] - forecast_weekly[naive_units] ) ), [Actual Units] )
+		formatString: 0.0%
+		displayFolder: Supply
+		lineageTag: 050a6363-9113-5a4d-9534-b3c697d9db62
+
+	column warehouse_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 1c994452-8662-5ec0-8599-d6cc93cf2bf6
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sku_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 8f4a8052-9079-5cf4-80d8-b14b47bc8358
+		summarizeBy: none
+		sourceColumn: sku_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column week
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 2c9a7adf-0101-5b47-acf6-081ce73797d6
+		summarizeBy: none
+		sourceColumn: week
+
+		annotation SummarizationSetBy = Automatic
+
+	column actual_units
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 3da6e4b4-ab1c-51d4-a540-bad0a65c76d5
+		summarizeBy: none
+		sourceColumn: actual_units
+
+		annotation SummarizationSetBy = Automatic
+
+	column forecast_units
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 58fe61c7-5358-518f-aac9-fdf06bc3684f
+		summarizeBy: none
+		sourceColumn: forecast_units
+
+		annotation SummarizationSetBy = Automatic
+
+	column naive_units
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 41c98ee7-2596-5bd9-afd0-799b43638d5e
+		summarizeBy: none
+		sourceColumn: naive_units
+
+		annotation SummarizationSetBy = Automatic
+
+	partition forecast_weekly = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(pServer, pDatabase),
+				    Data = Source{[Schema="bi",Item="forecast_weekly"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"warehouse_id", "sku_id", "week", "actual_units", "forecast_units", "naive_units"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"warehouse_id", Int64.Type}, {"sku_id", Int64.Type}, {"week", type date}, {"actual_units", type number}, {"forecast_units", type number}, {"naive_units", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

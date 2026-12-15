@@ -1,0 +1,177 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "rgm_09",
+  "position": {
+    "x": 16,
+    "y": 446,
+    "z": 9000,
+    "width": 620,
+    "height": 264,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "discount_caps"
+                    }
+                  },
+                  "Property": "tier"
+                }
+              },
+              "queryRef": "discount_caps.tier",
+              "nativeQueryRef": "tier",
+              "displayName": "Tier"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "discount_caps"
+                    }
+                  },
+                  "Property": "elasticity"
+                }
+              },
+              "queryRef": "discount_caps.elasticity",
+              "nativeQueryRef": "elasticity",
+              "displayName": "Elasticity"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "discount_caps"
+                    }
+                  },
+                  "Property": "promo_lift_pct"
+                }
+              },
+              "queryRef": "discount_caps.promo_lift_pct",
+              "nativeQueryRef": "promo_lift_pct",
+              "displayName": "Promo lift"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "discount_caps"
+                    }
+                  },
+                  "Property": "gm_max_discount"
+                }
+              },
+              "queryRef": "discount_caps.gm_max_discount",
+              "nativeQueryRef": "gm_max_discount",
+              "displayName": "GM-max discount"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "discount_caps"
+                    }
+                  },
+                  "Property": "breakeven_discount_cap"
+                }
+              },
+              "queryRef": "discount_caps.breakeven_discount_cap",
+              "nativeQueryRef": "breakeven_discount_cap",
+              "displayName": "Break-even cap"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Margin-protecting discount caps'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#191919'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Deepest discount that keeps gross margin ≥ no-promo level'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#666666'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

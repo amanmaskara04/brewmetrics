@@ -1,0 +1,150 @@
+table discount_caps
+	lineageTag: 1f38a19d-790b-55d9-bc18-6df5e5fee8fd
+
+	measure 'Selected Discount' = SELECTEDVALUE ( discount_scenario[Discount %], 0 )
+		formatString: 0%
+		displayFolder: What-If
+		lineageTag: 89bc133d-1e8c-5eb4-8580-bf384034fc92
+
+	measure 'Sim Volume hL' = SUMX ( discount_caps, discount_caps[base_volume_hl] * POWER ( 1 - [Selected Discount], discount_caps[elasticity] ) * IF ( [Selected Discount] > 0, 1 + discount_caps[promo_lift_pct], 1 ) )
+		formatString: #,0
+		displayFolder: What-If
+		lineageTag: f877681f-9338-566b-8c4a-aba37851c19b
+
+	measure 'Sim Net Revenue' = SUMX ( discount_caps, discount_caps[base_volume_hl] * POWER ( 1 - [Selected Discount], discount_caps[elasticity] ) * IF ( [Selected Discount] > 0, 1 + discount_caps[promo_lift_pct], 1 ) * discount_caps[list_price_hl] * ( 1 - [Selected Discount] ) )
+		formatString: $#,0
+		displayFolder: What-If
+		lineageTag: 6301a1ea-d3bf-53d5-99d5-01815a546590
+
+	measure 'Sim Gross Margin' = SUMX ( discount_caps, discount_caps[base_volume_hl] * POWER ( 1 - [Selected Discount], discount_caps[elasticity] ) * IF ( [Selected Discount] > 0, 1 + discount_caps[promo_lift_pct], 1 ) * ( discount_caps[list_price_hl] * ( 1 - [Selected Discount] ) - discount_caps[cogs_hl] ) )
+		formatString: $#,0
+		displayFolder: What-If
+		lineageTag: 5aad2112-6e28-59c9-8d9b-9bc131342127
+
+	measure 'Base Volume hL' = SUM ( discount_caps[base_volume_hl] )
+		formatString: #,0
+		displayFolder: What-If
+		lineageTag: 91544f68-6c45-5d61-ade8-847276a292c9
+
+	measure 'Base Net Revenue' = SUMX ( discount_caps, discount_caps[base_volume_hl] * discount_caps[list_price_hl] )
+		formatString: $#,0
+		displayFolder: What-If
+		lineageTag: 1fe13931-412a-506d-96ea-9578f80390bf
+
+	measure 'Base Gross Margin' = SUM ( discount_caps[base_gm] )
+		formatString: $#,0
+		displayFolder: What-If
+		lineageTag: 59315887-4de4-57c3-bb52-3c2a7ec440ab
+
+	measure 'Sim Volume Change %' = DIVIDE ( [Sim Volume hL] - [Base Volume hL], [Base Volume hL] )
+		formatString: +0.0%;-0.0%
+		displayFolder: What-If
+		lineageTag: 4eddce08-9c8a-54ee-acc7-b8853b0ede2f
+
+	measure 'Sim NR Change %' = DIVIDE ( [Sim Net Revenue] - [Base Net Revenue], [Base Net Revenue] )
+		formatString: +0.0%;-0.0%
+		displayFolder: What-If
+		lineageTag: be35bd58-06e3-51b1-a525-0d7174f49da7
+
+	measure 'Sim GM Change %' = DIVIDE ( [Sim Gross Margin] - [Base Gross Margin], [Base Gross Margin] )
+		formatString: +0.0%;-0.0%
+		displayFolder: What-If
+		lineageTag: 55f77ac6-6870-5340-9972-a23497fd2bd2
+
+	measure 'Break-even Discount Cap' = MIN ( discount_caps[breakeven_discount_cap] )
+		formatString: 0%
+		displayFolder: What-If
+		lineageTag: 130d3e50-75f3-5d2e-a174-b0093a54498c
+
+	column tier
+		dataType: string
+		lineageTag: f701234f-c7a5-536c-8dec-5e56c3e38fda
+		summarizeBy: none
+		sourceColumn: tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column elasticity
+		dataType: double
+		formatString: 0.00
+		lineageTag: 8370b166-1252-5b70-9e8c-f0ea844696c0
+		summarizeBy: none
+		sourceColumn: elasticity
+
+		annotation SummarizationSetBy = Automatic
+
+	column promo_lift_pct
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 62027346-96fa-55c4-8cf9-3ec32e885578
+		summarizeBy: none
+		sourceColumn: promo_lift_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column base_volume_hl
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 11ac0334-8c44-5aed-9bc6-b25617c5e1ef
+		summarizeBy: none
+		sourceColumn: base_volume_hl
+
+		annotation SummarizationSetBy = Automatic
+
+	column list_price_hl
+		dataType: double
+		formatString: #,0.00
+		lineageTag: f2ecee40-ce02-5216-9fc6-56bebbe0de6a
+		summarizeBy: none
+		sourceColumn: list_price_hl
+
+		annotation SummarizationSetBy = Automatic
+
+	column cogs_hl
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 0e200a52-1c75-568c-a87a-ab25dec2b403
+		summarizeBy: none
+		sourceColumn: cogs_hl
+
+		annotation SummarizationSetBy = Automatic
+
+	column base_gm
+		dataType: double
+		formatString: #,0.00
+		lineageTag: bc931cb8-12f0-5889-a1e1-69f2183d2e2b
+		summarizeBy: none
+		sourceColumn: base_gm
+
+		annotation SummarizationSetBy = Automatic
+
+	column gm_max_discount
+		dataType: double
+		formatString: 0%
+		lineageTag: 1ff297a0-f40a-51f0-8b7c-911efe7e04d1
+		summarizeBy: none
+		sourceColumn: gm_max_discount
+
+		annotation SummarizationSetBy = Automatic
+
+	column breakeven_discount_cap
+		dataType: double
+		formatString: 0%
+		lineageTag: 5bd60d9a-2afe-5793-9630-a5a536cbdcdc
+		summarizeBy: none
+		sourceColumn: breakeven_discount_cap
+
+		annotation SummarizationSetBy = Automatic
+
+	partition discount_caps = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(pServer, pDatabase),
+				    Data = Source{[Schema="bi",Item="discount_caps"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"tier", "elasticity", "promo_lift_pct", "base_volume_hl", "list_price_hl", "cogs_hl", "base_gm", "gm_max_discount", "breakeven_discount_cap"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"tier", type text}, {"elasticity", type number}, {"promo_lift_pct", type number}, {"base_volume_hl", type number}, {"list_price_hl", type number}, {"cogs_hl", type number}, {"base_gm", type number}, {"gm_max_discount", type number}, {"breakeven_discount_cap", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

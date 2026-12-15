@@ -1,0 +1,109 @@
+table dim_sku
+	lineageTag: a1f47c73-d6da-58b5-99d6-ee20f9e9ab51
+
+	column sku_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 2e342d51-fef9-50cd-af17-e064a4361711
+		summarizeBy: none
+		sourceColumn: sku_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sku_name
+		dataType: string
+		lineageTag: 8f3eb9e0-2133-533e-b6ff-e5db1a72880b
+		summarizeBy: none
+		sourceColumn: sku_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column brand
+		dataType: string
+		lineageTag: 57ae6480-bd9e-5a46-80dd-811399f7894c
+		summarizeBy: none
+		sourceColumn: brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column tier
+		dataType: string
+		lineageTag: 30732aab-1aae-57e4-b609-492c191ab190
+		summarizeBy: none
+		sourceColumn: tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column pack_type
+		dataType: string
+		lineageTag: 1262b3ab-a6e5-5047-bfda-c60a843bdde7
+		summarizeBy: none
+		sourceColumn: pack_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column pack_family
+		dataType: string
+		lineageTag: 34051053-9eac-529e-99fc-bb2e70fdc54f
+		summarizeBy: none
+		sourceColumn: pack_family
+
+		annotation SummarizationSetBy = Automatic
+
+	column hl_per_unit
+		dataType: double
+		formatString: #,0.00
+		lineageTag: e9400268-3c06-5f3f-aaf5-8bf071b95e94
+		summarizeBy: none
+		sourceColumn: hl_per_unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column list_price
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 8fc4a202-6e36-5a44-90fe-a1e1ac2a2d05
+		summarizeBy: none
+		sourceColumn: list_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column cogs_per_unit
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 8df03751-4e52-50cc-b050-5fbabfe50c36
+		summarizeBy: none
+		sourceColumn: cogs_per_unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column lead_time_days_mean
+		dataType: double
+		formatString: #,0.00
+		lineageTag: d8648bec-3c41-594c-b14f-dca8c1cb7f50
+		summarizeBy: none
+		sourceColumn: lead_time_days_mean
+
+		annotation SummarizationSetBy = Automatic
+
+	column lead_time_days_sd
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 07fed4a6-9c4e-5261-b367-b044707c83d4
+		summarizeBy: none
+		sourceColumn: lead_time_days_sd
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_sku = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(pServer, pDatabase),
+				    Data = Source{[Schema="bi",Item="dim_sku"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"sku_id", "sku_name", "brand", "tier", "pack_type", "pack_family", "hl_per_unit", "list_price", "cogs_per_unit", "lead_time_days_mean", "lead_time_days_sd"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"sku_id", Int64.Type}, {"sku_name", type text}, {"brand", type text}, {"tier", type text}, {"pack_type", type text}, {"pack_family", type text}, {"hl_per_unit", type number}, {"list_price", type number}, {"cogs_per_unit", type number}, {"lead_time_days_mean", type number}, {"lead_time_days_sd", type number}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

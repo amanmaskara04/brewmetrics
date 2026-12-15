@@ -1,0 +1,30 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["pServer", "pDatabase", "dim_date", "dim_outlet", "dim_sku", "dim_promo", "dim_warehouse", "fact_sales", "churn_scores", "at_risk_outlets", "feature_importance", "model_metrics", "elasticity", "promo_sim_grid", "discount_caps", "safety_stock", "stockout_alerts", "forecast_weekly"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table dim_date
+ref table dim_outlet
+ref table dim_sku
+ref table dim_promo
+ref table dim_warehouse
+ref table fact_sales
+ref table churn_scores
+ref table at_risk_outlets
+ref table feature_importance
+ref table model_metrics
+ref table elasticity
+ref table promo_sim_grid
+ref table discount_caps
+ref table safety_stock
+ref table stockout_alerts
+ref table forecast_weekly
+ref table discount_scenario
+ref table pvm_step

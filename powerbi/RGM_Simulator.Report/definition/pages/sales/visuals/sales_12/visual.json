@@ -1,0 +1,255 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
+  "name": "sales_12",
+  "position": {
+    "x": 16,
+    "y": 426,
+    "z": 12000,
+    "width": 1248,
+    "height": 284,
+    "tabOrder": 12000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "at_risk_outlets"
+                    }
+                  },
+                  "Property": "outlet_name"
+                }
+              },
+              "queryRef": "at_risk_outlets.outlet_name",
+              "nativeQueryRef": "outlet_name",
+              "displayName": "Outlet"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "at_risk_outlets"
+                    }
+                  },
+                  "Property": "channel"
+                }
+              },
+              "queryRef": "at_risk_outlets.channel",
+              "nativeQueryRef": "channel",
+              "displayName": "Channel"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "at_risk_outlets"
+                    }
+                  },
+                  "Property": "region"
+                }
+              },
+              "queryRef": "at_risk_outlets.region",
+              "nativeQueryRef": "region",
+              "displayName": "Region"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "at_risk_outlets"
+                    }
+                  },
+                  "Property": "sales_rep"
+                }
+              },
+              "queryRef": "at_risk_outlets.sales_rep",
+              "nativeQueryRef": "sales_rep",
+              "displayName": "Rep"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "at_risk_outlets"
+                    }
+                  },
+                  "Property": "churn_prob"
+                }
+              },
+              "queryRef": "at_risk_outlets.churn_prob",
+              "nativeQueryRef": "churn_prob",
+              "displayName": "30-day churn risk"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "at_risk_outlets"
+                    }
+                  },
+                  "Property": "nr_90"
+                }
+              },
+              "queryRef": "at_risk_outlets.nr_90",
+              "nativeQueryRef": "nr_90",
+              "displayName": "NR last 90d"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "at_risk_outlets"
+                    }
+                  },
+                  "Property": "driver_1"
+                }
+              },
+              "queryRef": "at_risk_outlets.driver_1",
+              "nativeQueryRef": "driver_1",
+              "displayName": "Driver 1"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "at_risk_outlets"
+                    }
+                  },
+                  "Property": "driver_2"
+                }
+              },
+              "queryRef": "at_risk_outlets.driver_2",
+              "nativeQueryRef": "driver_2",
+              "displayName": "Driver 2"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "at_risk_outlets"
+                    }
+                  },
+                  "Property": "driver_3"
+                }
+              },
+              "queryRef": "at_risk_outlets.driver_3",
+              "nativeQueryRef": "driver_3",
+              "displayName": "Driver 3"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "at_risk_outlets"
+                  }
+                },
+                "Property": "nr_90"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'High-value outlets at risk — sales outreach list'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#191919'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Churn risk ≥ 10% and top-half revenue; drivers from SHAP'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#666666'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

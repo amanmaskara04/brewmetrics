@@ -1,0 +1,39 @@
+relationship aa76293d-f5ec-5dbe-87f0-562d96bc2ebe
+	fromColumn: fact_sales.date_key
+	toColumn: dim_date.date_key
+
+relationship 4cee8c5a-2308-5232-ac07-099e4a6726b2
+	fromColumn: fact_sales.outlet_id
+	toColumn: dim_outlet.outlet_id
+
+relationship a08e441d-e130-54b0-8e7b-6478a44f422e
+	fromColumn: fact_sales.sku_id
+	toColumn: dim_sku.sku_id
+
+relationship d866f897-fb04-5a7b-bc9a-bf7c9bb57717
+	fromColumn: fact_sales.promo_id
+	toColumn: dim_promo.promo_id
+
+relationship 89ea1625-f61d-5355-a7f0-12b0cb66e965
+	fromColumn: dim_outlet.warehouse_id
+	toColumn: dim_warehouse.warehouse_id
+
+relationship 4ffb1a7c-be8a-5caa-8d92-ddef6683dba6
+	fromColumn: churn_scores.outlet_id
+	toColumn: dim_outlet.outlet_id
+
+relationship a9fd9d42-7cd9-5c7d-9f73-a88434679073
+	fromColumn: at_risk_outlets.outlet_id
+	toColumn: dim_outlet.outlet_id
+
+relationship bea19903-9040-5c95-97a9-4a97bd599bea
+	fromColumn: safety_stock.sku_id
+	toColumn: dim_sku.sku_id
+
+relationship 9f3e0240-f392-55f6-b2b2-f33a0a27c309
+	fromColumn: stockout_alerts.sku_id
+	toColumn: dim_sku.sku_id
+
+relationship fcea2fd4-e748-5334-88d6-84b4d72380f2
+	fromColumn: forecast_weekly.sku_id
+	toColumn: dim_sku.sku_id

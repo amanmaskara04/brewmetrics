@@ -1,0 +1,117 @@
+table at_risk_outlets
+	lineageTag: a89bc473-a1ef-5ee0-83c4-b0dabd1eda95
+
+	column outlet_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 164638b3-39d1-51ed-b035-3648043ad360
+		summarizeBy: none
+		sourceColumn: outlet_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column outlet_name
+		dataType: string
+		lineageTag: 9f114917-e269-5079-9330-7f41f5b7d5b6
+		summarizeBy: none
+		sourceColumn: outlet_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel
+		dataType: string
+		lineageTag: e0bd15da-722a-5a25-a669-8dd69c8ec94c
+		summarizeBy: none
+		sourceColumn: channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: f7875a10-d95f-5a69-b533-acf2f12c7adf
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column sales_rep
+		dataType: string
+		lineageTag: 9418df08-ec5b-5b4f-9464-80535d73b9bc
+		summarizeBy: none
+		sourceColumn: sales_rep
+
+		annotation SummarizationSetBy = Automatic
+
+	column churn_prob
+		dataType: double
+		formatString: 0%
+		lineageTag: 9cdc4655-c859-5418-b8fa-8a07ce81183f
+		summarizeBy: none
+		sourceColumn: churn_prob
+
+		annotation SummarizationSetBy = Automatic
+
+	column nr_90
+		dataType: double
+		formatString: $#,0
+		lineageTag: 2cbc29f6-5049-5f87-b846-4f5b77ddabec
+		summarizeBy: none
+		sourceColumn: nr_90
+
+		annotation SummarizationSetBy = Automatic
+
+	column nr_at_risk
+		dataType: double
+		formatString: $#,0
+		lineageTag: e3ffb4ad-f400-5398-bcb2-16f43ada08ae
+		summarizeBy: none
+		sourceColumn: nr_at_risk
+
+		annotation SummarizationSetBy = Automatic
+
+	column recency_days
+		dataType: int64
+		formatString: 0
+		lineageTag: cdb6a15b-4d6c-55f2-a68b-c27fe907ee2d
+		summarizeBy: none
+		sourceColumn: recency_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column driver_1
+		dataType: string
+		lineageTag: 56c25a40-aeba-58b6-989c-de9f41e6fea8
+		summarizeBy: none
+		sourceColumn: driver_1
+
+		annotation SummarizationSetBy = Automatic
+
+	column driver_2
+		dataType: string
+		lineageTag: 4c7f1d99-9ce6-5937-a77c-418fdf4a696b
+		summarizeBy: none
+		sourceColumn: driver_2
+
+		annotation SummarizationSetBy = Automatic
+
+	column driver_3
+		dataType: string
+		lineageTag: cb63c935-009f-521c-9d88-9417babee60f
+		summarizeBy: none
+		sourceColumn: driver_3
+
+		annotation SummarizationSetBy = Automatic
+
+	partition at_risk_outlets = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(pServer, pDatabase),
+				    Data = Source{[Schema="bi",Item="churn_latest"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"outlet_id", "outlet_name", "channel", "region", "sales_rep", "churn_prob", "nr_90", "nr_at_risk", "recency_days", "driver_1", "driver_2", "driver_3"}),
+				    Filtered = Table.SelectRows(Selected, each [priority_flag] = true),
+				    Typed = Table.TransformColumnTypes(Filtered, {{"outlet_id", Int64.Type}, {"outlet_name", type text}, {"channel", type text}, {"region", type text}, {"sales_rep", type text}, {"churn_prob", type number}, {"nr_90", type number}, {"nr_at_risk", type number}, {"recency_days", Int64.Type}, {"driver_1", type text}, {"driver_2", type text}, {"driver_3", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

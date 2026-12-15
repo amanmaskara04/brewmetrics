@@ -1,0 +1,239 @@
+table fact_sales
+	lineageTag: 92d89d12-cdca-5f2d-9004-9616a0ec7dde
+
+	measure 'Net Revenue' = SUM ( fact_sales[net_revenue] )
+		formatString: $#,0
+		displayFolder: Revenue
+		lineageTag: 29e5dd4e-2f2c-5c7d-80a7-2a51dfd056f4
+
+	measure 'Gross Revenue' = SUM ( fact_sales[gross_revenue] )
+		formatString: $#,0
+		displayFolder: Revenue
+		lineageTag: 41c5065d-80e9-585b-ac39-ae750081e176
+
+	measure 'Volume hL' = SUM ( fact_sales[volume_hl] )
+		formatString: #,0
+		displayFolder: Revenue
+		lineageTag: 19283d63-ad30-5e16-8cee-d46657dc7fa0
+
+	measure 'NR per hL' = DIVIDE ( [Net Revenue], [Volume hL] )
+		formatString: $#,0.0
+		displayFolder: Revenue
+		lineageTag: ea820bf5-0a93-5a59-9935-512931e76fd9
+
+	measure 'Gross Margin' = [Net Revenue] - SUM ( fact_sales[cogs] )
+		formatString: $#,0
+		displayFolder: Revenue
+		lineageTag: 0060bb12-7e87-5da6-bf1f-5fee3ef95f99
+
+	measure 'GM %' = DIVIDE ( [Gross Margin], [Net Revenue] )
+		formatString: 0.0%
+		displayFolder: Revenue
+		lineageTag: 4182886e-4a70-57ca-b042-5823f5f1b5e4
+
+	measure 'Promo Share %' = DIVIDE ( CALCULATE ( [Net Revenue], fact_sales[on_promo] = TRUE () ), [Net Revenue] )
+		formatString: 0.0%
+		displayFolder: Revenue
+		lineageTag: 8df1c22f-8819-5097-88ab-a58da5a58699
+
+	measure 'Fill Rate %' = DIVIDE ( SUM ( fact_sales[qty_delivered] ), SUM ( fact_sales[qty_ordered] ) )
+		formatString: 0.0%
+		displayFolder: Supply
+		lineageTag: 3587d970-97aa-5909-87f7-25eb273ebca9
+
+	measure 'NR PY' = CALCULATE ( [Net Revenue], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: $#,0
+		displayFolder: Time
+		lineageTag: 9dcd8bd0-1a74-5c92-800b-7676baf6dd85
+
+	measure 'Volume hL PY' = CALCULATE ( [Volume hL], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+		formatString: #,0
+		displayFolder: Time
+		lineageTag: 41199619-2f91-5c29-9d3d-83a76bdd4e70
+
+	measure 'NR per hL PY' = DIVIDE ( [NR PY], [Volume hL PY] )
+		formatString: $#,0.0
+		displayFolder: Time
+		lineageTag: 2d200586-cf3b-5378-a6bd-1911d03c4c3a
+
+	measure 'NR YoY %' = DIVIDE ( [Net Revenue] - [NR PY], [NR PY] )
+		formatString: +0.0%;-0.0%
+		displayFolder: Time
+		lineageTag: bf379cb3-8d10-5b62-9f2b-521129841825
+
+	measure 'NR per hL YoY %' = DIVIDE ( [NR per hL] - [NR per hL PY], [NR per hL PY] )
+		formatString: +0.0%;-0.0%
+		displayFolder: Time
+		lineageTag: 12a36d64-a1cc-58a6-82f0-2f7913ebc434
+
+	measure 'PVM Volume' = ( [Volume hL] - [Volume hL PY] ) * [NR per hL PY]
+		formatString: $#,0
+		displayFolder: PVM
+		lineageTag: a60de9b4-bae3-5aad-9d27-f0a23789ff49
+
+	measure 'PVM Price' = SUMX ( VALUES ( dim_sku[sku_id] ), [Volume hL] * ( [NR per hL] - [NR per hL PY] ) )
+		formatString: $#,0
+		displayFolder: PVM
+		lineageTag: ab0194e9-c837-5b63-bb38-c51e1e5b5f87
+
+	measure 'PVM Mix' = SUMX ( VALUES ( dim_sku[sku_id] ), [Volume hL] * [NR per hL PY] ) - [Volume hL] * [NR per hL PY]
+		formatString: $#,0
+		displayFolder: PVM
+		lineageTag: adb5395c-6a9b-5bd8-b892-29a145f3c5d3
+
+	measure 'PVM Check' = [PVM Volume] + [PVM Price] + [PVM Mix] - ( [Net Revenue] - [NR PY] )
+		formatString: $#,0.00
+		displayFolder: PVM
+		lineageTag: 4e70b756-2d47-5a53-98ff-17637093b3d6
+
+	measure 'PVM Value' = SWITCH ( SELECTEDVALUE ( pvm_step[Step] ), "Volume", [PVM Volume], "Mix", [PVM Mix], "Price", [PVM Price] )
+		formatString: $#,0
+		displayFolder: PVM
+		lineageTag: 265ef239-a331-5de9-b8cc-e271f329cc53
+
+	column order_line_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 3d0a1711-c990-50ac-8d69-fb1da6f7601e
+		summarizeBy: none
+		sourceColumn: order_line_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 97825e5d-aed8-53d8-bd64-65632ac6b787
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 85f92f96-4cfc-5a15-b603-9f0713ddfb67
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column outlet_id
+		dataType: int64
+		formatString: 0
+		lineageTag: f954fb62-866e-5d57-ae66-b99119990ce6
+		summarizeBy: none
+		sourceColumn: outlet_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sku_id
+		dataType: int64
+		formatString: 0
+		lineageTag: eb88ecb0-448a-59bd-9b65-8bd4e7458ed1
+		summarizeBy: none
+		sourceColumn: sku_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column promo_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 74e04170-9fe6-5b2b-96d4-9331ffb1ec65
+		summarizeBy: none
+		sourceColumn: promo_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column qty_ordered
+		dataType: int64
+		formatString: 0
+		lineageTag: 6c1f3173-8989-5bd2-a3d2-c2fece30de09
+		summarizeBy: none
+		sourceColumn: qty_ordered
+
+		annotation SummarizationSetBy = Automatic
+
+	column qty_delivered
+		dataType: int64
+		formatString: 0
+		lineageTag: cfa21001-b040-5ef2-894d-b772e4d0dcb9
+		summarizeBy: none
+		sourceColumn: qty_delivered
+
+		annotation SummarizationSetBy = Automatic
+
+	column list_price
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 2f84050d-781d-5719-a9c3-c202a38f2b07
+		summarizeBy: none
+		sourceColumn: list_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column gross_revenue
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 2b0d2f7e-96cb-5c30-b46f-e3853c0b43ee
+		summarizeBy: none
+		sourceColumn: gross_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column discount_amt
+		dataType: double
+		formatString: #,0.00
+		lineageTag: cae14ad0-6566-5fc7-95eb-fc9deba2fb7f
+		summarizeBy: none
+		sourceColumn: discount_amt
+
+		annotation SummarizationSetBy = Automatic
+
+	column net_revenue
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 5d24c0f0-96dd-57fb-9400-41bc6462f004
+		summarizeBy: none
+		sourceColumn: net_revenue
+
+		annotation SummarizationSetBy = Automatic
+
+	column cogs
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 2f1136b2-24aa-5b3f-ab2b-6998fcc9c549
+		summarizeBy: none
+		sourceColumn: cogs
+
+		annotation SummarizationSetBy = Automatic
+
+	column volume_hl
+		dataType: double
+		formatString: #,0.00
+		lineageTag: b04c95e8-b077-58b6-9918-07c09a95549d
+		summarizeBy: none
+		sourceColumn: volume_hl
+
+		annotation SummarizationSetBy = Automatic
+
+	column on_promo
+		dataType: boolean
+		lineageTag: a7a5c5f7-4a5a-5545-b070-6dabedfaa883
+		summarizeBy: none
+		sourceColumn: on_promo
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_sales = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(pServer, pDatabase),
+				    Data = Source{[Schema="bi",Item="fact_sales"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"order_line_id", "order_id", "date_key", "outlet_id", "sku_id", "promo_id", "qty_ordered", "qty_delivered", "list_price", "gross_revenue", "discount_amt", "net_revenue", "cogs", "volume_hl", "on_promo"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"order_line_id", Int64.Type}, {"order_id", Int64.Type}, {"date_key", Int64.Type}, {"outlet_id", Int64.Type}, {"sku_id", Int64.Type}, {"promo_id", Int64.Type}, {"qty_ordered", Int64.Type}, {"qty_delivered", Int64.Type}, {"list_price", type number}, {"gross_revenue", type number}, {"discount_amt", type number}, {"net_revenue", type number}, {"cogs", type number}, {"volume_hl", type number}, {"on_promo", type logical}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

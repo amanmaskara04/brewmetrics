@@ -1,0 +1,77 @@
+table model_metrics
+	lineageTag: 0e47341d-d6d3-5d7f-ae28-05de34cef389
+
+	column model
+		dataType: string
+		lineageTag: e4bb5036-8819-572f-bdb8-473175affa0a
+		summarizeBy: none
+		sourceColumn: model
+
+		annotation SummarizationSetBy = Automatic
+
+	column roc_auc
+		dataType: double
+		formatString: 0.000
+		lineageTag: 1d9ba862-1b3a-59a5-9b11-6d19f1b1c940
+		summarizeBy: none
+		sourceColumn: roc_auc
+
+		annotation SummarizationSetBy = Automatic
+
+	column pr_auc
+		dataType: double
+		formatString: 0.000
+		lineageTag: 56cfd101-dd52-5008-9ad2-0f03ad9ba62c
+		summarizeBy: none
+		sourceColumn: pr_auc
+
+		annotation SummarizationSetBy = Automatic
+
+	column lift_top10
+		dataType: double
+		formatString: 0.0x
+		lineageTag: 54b2996a-c94c-5435-9254-41c26c1f18e2
+		summarizeBy: none
+		sourceColumn: lift_top10
+
+		annotation SummarizationSetBy = Automatic
+
+	column capture_top10
+		dataType: double
+		formatString: 0%
+		lineageTag: afb0680c-1b59-5b0a-af03-c7a76ce7d7dc
+		summarizeBy: none
+		sourceColumn: capture_top10
+
+		annotation SummarizationSetBy = Automatic
+
+	column base_rate
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 98d5d707-6d7e-517f-88b3-76021351a2d6
+		summarizeBy: none
+		sourceColumn: base_rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column n
+		dataType: int64
+		formatString: 0
+		lineageTag: 7711e48e-1bc8-5183-ba0f-7352f7edc9b4
+		summarizeBy: none
+		sourceColumn: n
+
+		annotation SummarizationSetBy = Automatic
+
+	partition model_metrics = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(pServer, pDatabase),
+				    Data = Source{[Schema="bi",Item="model_metrics"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"model", "roc_auc", "pr_auc", "lift_top10", "capture_top10", "base_rate", "n"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"model", type text}, {"roc_auc", type number}, {"pr_auc", type number}, {"lift_top10", type number}, {"capture_top10", type number}, {"base_rate", type number}, {"n", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

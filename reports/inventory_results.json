@@ -1,0 +1,11 @@
+{
+  "wape_daily_rolling4": 0.34144427682359485,
+  "wape_daily_naive": 0.4129229892865656,
+  "wape_weekly_rolling4": 0.17896544237542122,
+  "wape_weekly_naive": 0.18944553808344458,
+  "flag_precision": 0.36752136752136755,
+  "flag_recall": 0.9798927613941019,
+  "n_thursday_checks": 7488,
+  "n_flags": 1989,
+  "n_actual_weekend_shortfalls": 746
+}

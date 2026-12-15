@@ -1,0 +1,121 @@
+table stockout_alerts
+	lineageTag: a6f2a401-a826-5b3e-ab10-9fb72990880c
+
+	measure 'Stockout Alerts' = COUNTROWS ( stockout_alerts )
+		formatString: #,0
+		displayFolder: Supply
+		lineageTag: 8e990a7b-97be-56a6-9ff2-55386582500a
+
+	measure 'Shortfall Units' = SUM ( stockout_alerts[gap_units] )
+		formatString: #,0
+		displayFolder: Supply
+		lineageTag: 7fef44ed-f0cc-56f3-9631-5a3dd91742b2
+
+	column snapshot_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: d131925b-627a-5c61-9581-f3c767eaad46
+		summarizeBy: none
+		sourceColumn: snapshot_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 4f5131cf-5f94-560c-a043-192b77f5952f
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sku_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 1c70afbc-e7ea-58b5-9e3b-7ffca3c93918
+		summarizeBy: none
+		sourceColumn: sku_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_name
+		dataType: string
+		lineageTag: 8885d17f-d874-5ad3-9895-8a2405925d5f
+		summarizeBy: none
+		sourceColumn: warehouse_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column sku_name
+		dataType: string
+		lineageTag: 4ea5aff0-12b7-50b1-bb10-a6ab67c1ce59
+		summarizeBy: none
+		sourceColumn: sku_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column tier
+		dataType: string
+		lineageTag: bd325f3c-cb92-5948-99e6-7e60db696a99
+		summarizeBy: none
+		sourceColumn: tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column projected_on_hand
+		dataType: double
+		formatString: #,0
+		lineageTag: dd5f3898-c8bb-5eb7-b232-b26d9a9444ec
+		summarizeBy: none
+		sourceColumn: projected_on_hand
+
+		annotation SummarizationSetBy = Automatic
+
+	column wkend_fcst
+		dataType: double
+		formatString: #,0
+		lineageTag: 91fc1db1-ed2b-540c-a07a-b4dafa5462a3
+		summarizeBy: none
+		sourceColumn: wkend_fcst
+
+		annotation SummarizationSetBy = Automatic
+
+	column ss_units
+		dataType: double
+		formatString: #,0
+		lineageTag: 89adeb31-91ff-5673-804c-25c75914cb48
+		summarizeBy: none
+		sourceColumn: ss_units
+
+		annotation SummarizationSetBy = Automatic
+
+	column gap_units
+		dataType: double
+		formatString: #,0
+		lineageTag: faf1e301-9ed6-5db6-85dd-16f882369da5
+		summarizeBy: none
+		sourceColumn: gap_units
+
+		annotation SummarizationSetBy = Automatic
+
+	column actual_weekend_short
+		dataType: boolean
+		lineageTag: cd6e47a3-95b0-565b-b466-a02c984f75f8
+		summarizeBy: none
+		sourceColumn: actual_weekend_short
+
+		annotation SummarizationSetBy = Automatic
+
+	partition stockout_alerts = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(pServer, pDatabase),
+				    Data = Source{[Schema="bi",Item="stockout_risk_latest"]}[Data],
+				    Selected = Table.SelectColumns(Data, {"snapshot_date", "warehouse_id", "sku_id", "warehouse_name", "sku_name", "tier", "projected_on_hand", "wkend_fcst", "ss_units", "gap_units", "actual_weekend_short"}),
+				    Filtered = Table.SelectRows(Selected, each [risk_flag] = true),
+				    Typed = Table.TransformColumnTypes(Filtered, {{"snapshot_date", type date}, {"warehouse_id", Int64.Type}, {"sku_id", Int64.Type}, {"warehouse_name", type text}, {"sku_name", type text}, {"tier", type text}, {"projected_on_hand", type number}, {"wkend_fcst", type number}, {"ss_units", type number}, {"gap_units", type number}, {"actual_weekend_short", type logical}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

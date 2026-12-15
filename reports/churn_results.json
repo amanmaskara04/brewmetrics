@@ -1,0 +1,56 @@
+{
+  "split": {
+    "train_end": "2025-06-30",
+    "valid_end": "2025-09-30",
+    "test": "2025-10-31..2025-11-30",
+    "n_train": 35013,
+    "n_valid": 6873,
+    "n_test": 4496
+  },
+  "best_params": {
+    "subsample": 0.7,
+    "reg_lambda": 10,
+    "min_child_weight": 1,
+    "max_depth": 5,
+    "learning_rate": 0.08,
+    "colsample_bytree": 0.8
+  },
+  "n_trees": 63,
+  "valid_auc": 0.892,
+  "test_metrics": [
+    {
+      "model": "Rule: days since last order",
+      "roc_auc": 0.8924,
+      "pr_auc": 0.6847,
+      "brier": null,
+      "lift_top10": 7.31,
+      "capture_top10": 0.73,
+      "base_rate": 0.0734,
+      "n": 4496
+    },
+    {
+      "model": "Logistic regression",
+      "roc_auc": 0.918,
+      "pr_auc": 0.7261,
+      "brier": 0.0336,
+      "lift_top10": 7.62,
+      "capture_top10": 0.761,
+      "base_rate": 0.0734,
+      "n": 4496
+    },
+    {
+      "model": "XGBoost",
+      "roc_auc": 0.9267,
+      "pr_auc": 0.7432,
+      "brier": 0.0322,
+      "lift_top10": 7.65,
+      "capture_top10": 0.764,
+      "base_rate": 0.0734,
+      "n": 4496
+    }
+  ],
+  "planted_decline_outlets_in_top_decile": 0.283,
+  "n_current_scored": 2179,
+  "n_priority": 45,
+  "runtime_s": 43.6
+}
