@@ -45,7 +45,7 @@ def main(root: str) -> int:
     registry = Registry(retrieve=retrieve)
     errors, n = [], 0
     for p in sorted(Path(root).rglob("*.json")):
-        if "StaticResources" in p.parts:
+        if "StaticResources" in p.parts or ".pbi" in p.parts:
             continue
         n += 1
         errors += validate_file(p, registry)

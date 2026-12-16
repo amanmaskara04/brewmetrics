@@ -1,8 +1,10 @@
 # B2B Retail Churn & Revenue Growth Management (RGM) Simulator
 
-**Python · PostgreSQL · SQL (CTEs, window functions) · XGBoost · SHAP · statsmodels · Power BI (DAX, Power Query M, TMDL/PBIR)**
+**Python · PostgreSQL · SQL (CTEs, window functions) · XGBoost · SHAP · statsmodels · Power BI (DAX, Power Query M, TMDL/PBIR) · Streamlit · Plotly**
 
-> **Live dashboard:** _Power BI link added after publishing (see [Publishing the dashboard](#publishing-the-dashboard))_
+> **Live interactive app:** _Streamlit link added after deploy_ · **Power BI:** [screenshots below](#power-bi-dashboard) and the full `.pbip` project in [`powerbi/`](powerbi/)
+
+![Streamlit app: commercial overview](docs/img/app_overview.png)
 
 This is an end-to-end growth-analytics project for **B2B beverage distribution**. NorthBrew Co., a fictional brewer, sells Core, Premium and Zero-Alcohol beers to 3,000 bars, restaurants, supermarkets, convenience stores and liquor stores over two years (1.07M order lines). One analytics stack answers four teams' questions:
 
@@ -103,6 +105,28 @@ The report is stored as a **Power BI Project** (PBIP): a TMDL semantic model and
 - 47 DAX measures, including time intelligence, a SKU-level PVM decomposition (`SUMX` over SKUs), and the What-If simulation. All are listed in [powerbi/dax/measures.dax](powerbi/dax/measures.dax).
 - The Power Query M for every table is in [powerbi/m/](powerbi/m/).
 
+| 1 · Commercial & Churn | 2 · Pricing & Promotions | 3 · Supply Chain |
+|---|---|---|
+| ![Power BI page 1](docs/img/powerbi_1_commercial.png) | ![Power BI page 2](docs/img/powerbi_2_pricing.png) | ![Power BI page 3](docs/img/powerbi_3_supply.png) |
+
+## Interactive web app (Streamlit)
+The same results are served as a public, light-themed Streamlit app ([app/](app/)), so anyone can explore them without Power BI or a login. It has 6 pages and every chart is a live Plotly figure:
+
+| Page | Interactions |
+|---|---|
+| **Commercial overview** | Region / channel / tier / premise filters re-compute KPIs with sparklines, an exact **PVM waterfall**, tier trends (4 metrics), a channel→tier→brand **sunburst**, a weekday×month **heatmap**, brand growth bars and a channel scorecard |
+| **Outlet churn radar** | Risk threshold & value filters, **click an outlet** on the risk-vs-value scatter or select a table row to see its revenue history and SHAP drivers, channel×region revenue-at-risk heatmap, CSV export · *Model tab:* threshold slider driving ROC / PR curves, confusion matrix, cumulative gains, calibration |
+| **Pricing & promotions** | **What-If simulator** with editable elasticity, promo lift and COGS → live volume / NR / GM and break-even cap · elasticity forest plot vs planted truth, demand-curve facets · promotion **Gantt calendar**, depth box plots |
+| **Supply chain** | **Safety-stock calculator** (service level, lead-time stress, lead-time variability) with cost-of-service curve, treemap and bubble chart · weekend stockout radar with back-test · forecast vs actual by warehouse/SKU with range slider |
+| **Real-data validation** | dunnhumby churn AUC, real elasticities with CIs, display/mailer lift, real PVM bridge, fade-before-silence curves |
+| **Method & data** | Pipeline, models and the data-honesty note |
+
+The app reads small pre-aggregated parquet files in `app/data/` (1.4 MB, exported by `python -m app.export_data`), so it runs on Streamlit Community Cloud's free tier without a database. Run it locally with `streamlit run app/streamlit_app.py`.
+
+| Churn radar | What-If pricing simulator |
+|---|---|
+| ![Churn radar](docs/img/app_churn.png) | ![Pricing simulator](docs/img/app_pricing.png) |
+
 ## How to run
 Requirements: Python 3.12, Docker, and Power BI Desktop (Windows). Runtime is about 2 minutes on a laptop. Threads are capped at 4 and processes run at below-normal priority.
 
@@ -119,10 +143,9 @@ python powerbi/build_pbip.py         # regenerate the Power BI project
 ```
 Open `powerbi/RGM_Simulator.pbip` in Power BI Desktop and click **Refresh**. For credentials, choose **Database** and enter the `PGUSER`/`PGPASSWORD` from `.env`; accept the unencrypted local connection.
 
-## Publishing the dashboard
-1. In Power BI Desktop, sign in with a work or school account, then go to **Home → Publish → My workspace**.
-2. In app.powerbi.com, open the report and choose **File → Embed report → Publish to web (public)**. Copy the link into the top of this README.
-   - *Publish to web* must be allowed by your tenant admin. If it isn't, use **Share** or **Embed → Website or portal** for viewers in your organisation, and add screenshots here.
+## Publishing
+- **Streamlit:** on share.streamlit.io, create an app from this repo with main file `app/streamlit_app.py` (Python 3.12). Dependencies come from `app/requirements.txt`.
+- **Power BI:** *Publish to web* needs a Power BI work/school licence with the tenant setting enabled. With one: **Home → Publish**, then in the service **File → Embed report → Publish to web**. Without one, anyone can open `powerbi/RGM_Simulator.pbip` in the free Power BI Desktop.
 
 ## Repository layout
 ```
@@ -134,6 +157,7 @@ src/models/        churn.py · elasticity.py · promo_sim.py · inventory.py
 src/dunnhumby/     calibrate.py · validate.py (DuckDB)
 src/pipeline.py    one-command orchestration
 powerbi/           PBIP project · build & schema-validation scripts · DAX · M
+app/               Streamlit app (6 pages) · data export · pre-aggregated parquet
 reports/           JSON results and figures
 tests/             pytest suite
 docs/              research notes · technical spec · implementation plan
@@ -145,9 +169,6 @@ docs/              research notes · technical spec · implementation plan
 | [docs/01_RESEARCH_NOTES.md](docs/01_RESEARCH_NOTES.md) | Domain research, methods, design decisions, sources |
 | [docs/02_TECHNICAL_SPEC.md](docs/02_TECHNICAL_SPEC.md) | Architecture, generator, DDL, features, models, Power BI, acceptance criteria |
 | [docs/03_IMPLEMENTATION_PLAN.md](docs/03_IMPLEMENTATION_PLAN.md) | Environment, phases, risks, résumé-evidence map |
-
-## Possible extension
-A small Streamlit app could serve live churn scoring from `models/churn_xgb.json`. It was left out on purpose: for analytics work, the Power BI dashboard and this repository are the deliverables.
 
 ## Data credit
 dunnhumby, *The Complete Journey* (source files at dunnhumby.com). It is used for calibration and validation only and is not redistributed.

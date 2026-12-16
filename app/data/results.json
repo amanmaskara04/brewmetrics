@@ -1,0 +1,403 @@
+{
+ "churn_results": {
+  "split": {
+   "train_end": "2025-06-30",
+   "valid_end": "2025-09-30",
+   "test": "2025-10-31..2025-11-30",
+   "n_train": 35013,
+   "n_valid": 6873,
+   "n_test": 4496
+  },
+  "best_params": {
+   "subsample": 0.7,
+   "reg_lambda": 10,
+   "min_child_weight": 1,
+   "max_depth": 5,
+   "learning_rate": 0.08,
+   "colsample_bytree": 0.8
+  },
+  "n_trees": 63,
+  "valid_auc": 0.892,
+  "test_metrics": [
+   {
+    "model": "Rule: days since last order",
+    "roc_auc": 0.8924,
+    "pr_auc": 0.6847,
+    "brier": null,
+    "lift_top10": 7.31,
+    "capture_top10": 0.73,
+    "base_rate": 0.0734,
+    "n": 4496
+   },
+   {
+    "model": "Logistic regression",
+    "roc_auc": 0.918,
+    "pr_auc": 0.7261,
+    "brier": 0.0336,
+    "lift_top10": 7.62,
+    "capture_top10": 0.761,
+    "base_rate": 0.0734,
+    "n": 4496
+   },
+   {
+    "model": "XGBoost",
+    "roc_auc": 0.9267,
+    "pr_auc": 0.7432,
+    "brier": 0.0322,
+    "lift_top10": 7.65,
+    "capture_top10": 0.764,
+    "base_rate": 0.0734,
+    "n": 4496
+   }
+  ],
+  "planted_decline_outlets_in_top_decile": 0.283,
+  "n_current_scored": 2179,
+  "n_priority": 45,
+  "runtime_s": 43.6
+ },
+ "elasticity_results": [
+  {
+   "tier": "Core",
+   "elasticity": -1.821,
+   "se": 0.0321,
+   "ci_low": -1.884,
+   "ci_high": -1.7581,
+   "true_elasticity": -1.8,
+   "promo_coef": 0.1498,
+   "promo_ci_low": 0.1375,
+   "promo_ci_high": 0.1621,
+   "promo_lift_pct": 0.1616,
+   "true_promo_lift_pct": 0.15,
+   "abs_error": 0.021,
+   "within_0_2": true,
+   "truth_in_ci": true,
+   "n_obs": 94319,
+   "r2": 0.7656
+  },
+  {
+   "tier": "Premium",
+   "elasticity": -1.0958,
+   "se": 0.0582,
+   "ci_low": -1.2099,
+   "ci_high": -0.9816,
+   "true_elasticity": -1.1,
+   "promo_coef": 0.0913,
+   "promo_ci_low": 0.0768,
+   "promo_ci_high": 0.1058,
+   "promo_lift_pct": 0.0956,
+   "true_promo_lift_pct": 0.08,
+   "abs_error": 0.0042,
+   "within_0_2": true,
+   "truth_in_ci": true,
+   "n_obs": 94319,
+   "r2": 0.7656
+  },
+  {
+   "tier": "Zero-Alcohol",
+   "elasticity": -2.0906,
+   "se": 0.0963,
+   "ci_low": -2.2794,
+   "ci_high": -1.9018,
+   "true_elasticity": -2.3,
+   "promo_coef": 0.2614,
+   "promo_ci_low": 0.1975,
+   "promo_ci_high": 0.3253,
+   "promo_lift_pct": 0.2987,
+   "true_promo_lift_pct": 0.25,
+   "abs_error": 0.2094,
+   "within_0_2": false,
+   "truth_in_ci": false,
+   "n_obs": 94319,
+   "r2": 0.7656
+  }
+ ],
+ "inventory_results": {
+  "wape_daily_rolling4": 0.34144427682359485,
+  "wape_daily_naive": 0.4129229892865656,
+  "wape_weekly_rolling4": 0.17896544237542122,
+  "wape_weekly_naive": 0.18944553808344458,
+  "flag_precision": 0.36752136752136755,
+  "flag_recall": 0.9798927613941019,
+  "n_thursday_checks": 7488,
+  "n_flags": 1989,
+  "n_actual_weekend_shortfalls": 746
+ },
+ "dunnhumby_results": {
+  "dataset": "dunnhumby - The Complete Journey (real grocery households; NOT B2B outlets)",
+  "churn": {
+   "rows": 44055,
+   "households": 2498,
+   "snapshots": 19,
+   "base_rate": 0.1491,
+   "split": "train t<=480, valid 510-570, test 600-660 (day numbers)",
+   "test_metrics": [
+    {
+     "model": "Rule: days since last visit",
+     "roc_auc": 0.7891
+    },
+    {
+     "model": "Logistic regression",
+     "roc_auc": 0.8591
+    },
+    {
+     "model": "XGBoost",
+     "roc_auc": 0.8657,
+     "pr_auc": 0.4904,
+     "lift_top10": 3.8304
+    }
+   ],
+   "top_features": [
+    {
+     "feature": "visits_30",
+     "mean_abs_shap": 0.35370001196861267
+    },
+    {
+     "feature": "visits_90",
+     "mean_abs_shap": 0.30970001220703125
+    },
+    {
+     "feature": "recency_days",
+     "mean_abs_shap": 0.13109999895095825
+    },
+    {
+     "feature": "sd_gap",
+     "mean_abs_shap": 0.10689999908208847
+    },
+    {
+     "feature": "spend_trend_30",
+     "mean_abs_shap": 0.09650000184774399
+    },
+    {
+     "feature": "r_score",
+     "mean_abs_shap": 0.06360000371932983
+    },
+    {
+     "feature": "spend_90",
+     "mean_abs_shap": 0.061500001698732376
+    },
+    {
+     "feature": "avg_gap",
+     "mean_abs_shap": 0.05810000002384186
+    },
+    {
+     "feature": "f_score",
+     "mean_abs_shap": 0.05260000005364418
+    },
+    {
+     "feature": "spend_30",
+     "mean_abs_shap": 0.05119999870657921
+    }
+   ]
+  },
+  "elasticity": [
+   {
+    "category": "Soft drinks",
+    "segment": "National brands",
+    "elasticity": -1.541,
+    "ci_low": -1.696,
+    "ci_high": -1.385,
+    "display_lift_pct": 0.173,
+    "mailer_lift_pct": 0.415,
+    "n_products": 300,
+    "n_obs": 19015,
+    "r2": 0.661,
+    "share_weeks_discounted": 0.63
+   },
+   {
+    "category": "Soft drinks",
+    "segment": "Private brands",
+    "elasticity": -0.646,
+    "ci_low": -0.953,
+    "ci_high": -0.339,
+    "display_lift_pct": 0.014,
+    "mailer_lift_pct": 0.206,
+    "n_products": 89,
+    "n_obs": 6403,
+    "r2": 0.56,
+    "share_weeks_discounted": 0.4
+   },
+   {
+    "category": "Beer",
+    "segment": "National brands",
+    "elasticity": -1.165,
+    "ci_low": -1.604,
+    "ci_high": -0.726,
+    "display_lift_pct": -0.013,
+    "mailer_lift_pct": 0.072,
+    "n_products": 121,
+    "n_obs": 6603,
+    "r2": 0.35,
+    "share_weeks_discounted": 0.002
+   }
+  ],
+  "soft_drink_pvm": {
+   "products_in_both_periods": 384,
+   "revenue_p0": 137345.98,
+   "revenue_p1": 159708.46,
+   "volume_effect": 22823.77,
+   "mix_effect": -433.82,
+   "price_effect": -27.47,
+   "check_sum_equals_delta": true
+  },
+  "runtime_s": 12.0
+ },
+ "discount_caps": [
+  {
+   "tier": "Core",
+   "elasticity": -1.821,
+   "promo_lift_pct": 0.1616,
+   "base_volume_hl": 191775.8432,
+   "list_price_hl": 303.2281,
+   "cogs_hl": 161.8325,
+   "base_gm": 27116260.33,
+   "gm_max_discount": 0.05,
+   "breakeven_discount_cap": 0.19,
+   "gm_uplift_at_max": 0.1386
+  },
+  {
+   "tier": "Premium",
+   "elasticity": -1.0958,
+   "promo_lift_pct": 0.0956,
+   "base_volume_hl": 89828.982,
+   "list_price_hl": 451.8589,
+   "cogs_hl": 193.7233,
+   "base_gm": 23188064.11,
+   "gm_max_discount": 0.05,
+   "breakeven_discount_cap": 0.11,
+   "gm_uplift_at_max": 0.0575
+  },
+  {
+   "tier": "Zero-Alcohol",
+   "elasticity": -2.0906,
+   "promo_lift_pct": 0.2987,
+   "base_volume_hl": 45921.804,
+   "list_price_hl": 325.1267,
+   "cogs_hl": 159.6937,
+   "base_gm": 7596981.37,
+   "gm_max_discount": 0.06,
+   "breakeven_discount_cap": 0.34,
+   "gm_uplift_at_max": 0.3038
+  }
+ ],
+ "calibration": {
+  "source": "dunnhumby - The Complete Journey (2,500 households, 711 days); https://www.dunnhumby.com/source-files/",
+  "generated_on": "2026-12-16",
+  "usage": "Shapes only (CV, skew, decay, shares). Magnitudes are rescaled to B2B outlets in config/generator.yaml.",
+  "cadence": {
+   "gap_days_all": {
+    "p10": 0.0,
+    "p25": 1.0,
+    "p50": 2.0,
+    "p75": 6.0,
+    "p90": 12.0
+   },
+   "household_median_gap_days": {
+    "p10": 2.0,
+    "p25": 3.0,
+    "p50": 5.0,
+    "p75": 8.5,
+    "p90": 16.0
+   },
+   "household_gap_cv": {
+    "p10": 0.816,
+    "p25": 0.9479,
+    "p50": 1.1435,
+    "p75": 1.4693,
+    "p90": 2.0166
+   },
+   "note": "CV of inter-visit gaps within a household -> per-outlet order-cadence noise (shape only)."
+  },
+  "basket": {
+   "basket_spend_usd": {
+    "p10": 2.79,
+    "p25": 6.99,
+    "p50": 17.18,
+    "p75": 36.39,
+    "p90": 70.782
+   },
+   "basket_items": {
+    "p10": 1.0,
+    "p25": 3.0,
+    "p50": 8.0,
+    "p75": 22.0,
+    "p90": 69.0
+   },
+   "log_basket_sd_within_household": {
+    "p10": 0.7366,
+    "p25": 0.8569,
+    "p50": 0.98,
+    "p75": 1.1128,
+    "p90": 1.2528
+   },
+   "log_basket_sd_between_households": 0.628,
+   "note": "Lognormal sigmas -> outlet-level (between) and order-level (within) basket noise."
+  },
+  "pricing": {
+   "soft_drinks": {
+    "rows": 117209,
+    "share_rows_on_promo": 0.65,
+    "promo_depth": {
+     "p10": 0.1017,
+     "p25": 0.1629,
+     "p50": 0.2723,
+     "p75": 0.4413,
+     "p90": 0.467
+    },
+    "off_promo_shelf_price_cv_top30": {
+     "p10": 0.0,
+     "p25": 0.0131,
+     "p50": 0.024,
+     "p75": 0.036,
+     "p90": 0.0491
+    },
+    "national_brand_share_rows": 0.7889
+   },
+   "beer": {
+    "rows": 17770,
+    "share_rows_on_promo": 0.0044,
+    "promo_depth": {
+     "p10": 0.0412,
+     "p25": 0.0618,
+     "p50": 0.1134,
+     "p75": 0.1668,
+     "p90": 0.2003
+    },
+    "off_promo_shelf_price_cv_top30": {
+     "p10": 0.0269,
+     "p25": 0.0413,
+     "p50": 0.0488,
+     "p75": 0.0571,
+     "p90": 0.0681
+    },
+    "national_brand_share_rows": 0.9966
+   }
+  },
+  "churn_dynamics": {
+   "silence_threshold_days": 30,
+   "n_first_silence_events": 1097,
+   "reactivation_share": 0.9793,
+   "abrupt_stop_share": 0.4613,
+   "visit_rate_vs_baseline_by_week_before_silence": {
+    "wk-1": 0.0,
+    "wk-2": 0.414,
+    "wk-3": 0.545,
+    "wk-4": 0.706,
+    "wk-5": 0.8,
+    "wk-6": 0.706,
+    "wk-7": 0.667,
+    "wk-8": 0.8
+   },
+   "spend_vs_baseline_by_week_before_silence": {
+    "wk-1": 0.0,
+    "wk-2": 0.084,
+    "wk-3": 0.183,
+    "wk-4": 0.324,
+    "wk-5": 0.427,
+    "wk-6": 0.326,
+    "wk-7": 0.287,
+    "wk-8": 0.407
+   },
+   "note": "Baseline = weeks 9-20 before the last visit (final visit excluded from the weekly windows). 'abrupt' = last-4-week visit rate >= 80% of baseline. Curve shape -> generator decline phase; abrupt share -> share of churners with no warning. CAVEAT: the panel only contains households that remained frequent shoppers over the whole 2 years (survivorship), so reactivation_share is biased up and is NOT copied into the B2B generator; only the decline *shape* is used."
+  }
+ }
+}

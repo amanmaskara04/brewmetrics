@@ -219,12 +219,13 @@ def m_query(t: str, spec: dict) -> str:
     types = ", ".join(f'{{"{c}", {M_TYPES[dt]}}}' for c, dt in cols.items())
     lines = ["let",
              "    Source = PostgreSQL.Database(pServer, pDatabase),",
-             f'    Data = Source{{[Schema="bi",Item="{spec["view"]}"]}}[Data],',
-             f"    Selected = Table.SelectColumns(Data, {{{sel}}}),"]
-    last = "Selected"
-    if "filter" in spec:
+             f'    Data = Source{{[Schema="bi",Item="{spec["view"]}"]}}[Data],']
+    last = "Data"
+    if "filter" in spec:   # filter first: the filter column may not be among the selected columns
         lines.append(f"    Filtered = Table.SelectRows({last}, {spec['filter']}),")
         last = "Filtered"
+    lines.append(f"    Selected = Table.SelectColumns({last}, {{{sel}}}),")
+    last = "Selected"
     if "top" in spec:
         col, n = spec["top"]
         lines.append(f'    Top = Table.FirstN(Table.Sort({last}, {{{{"{col}", Order.Descending}}}}), {n}),')
@@ -280,7 +281,7 @@ def calc_table_tmdl(t: str, dax: str, cols: dict) -> str:
 
 def build_semantic_model() -> None:
     d = SM / "definition"
-    (d / "tables").mkdir(parents=True)
+    (d / "tables").mkdir(parents=True, exist_ok=True)
     (SM / "definition.pbism").write_text(json.dumps({
         "$schema": SCHEMA + "item/semanticModel/definitionProperties/1.0.0/schema.json",
         "version": "4.2", "settings": {}}, indent=2))
@@ -348,7 +349,8 @@ class Page:
         self.name, self.display, self.filters, self.visuals = name, display, filters or [], []
 
     def add(self, vtype: str, x, y, w, h, roles: dict | None = None, title: str | None = None,
-            sort: tuple | None = None, objects: dict | None = None, subtitle: str | None = None):
+            sort: tuple | None = None, objects: dict | None = None, subtitle: str | None = None,
+            not_blank: tuple | None = None):
         vid = f"{self.name}_{len(self.visuals):02d}"
         visual: dict = {"visualType": vtype, "drillFilterOtherVisuals": True}
         if roles:
@@ -368,7 +370,17 @@ class Page:
                                                "fontColor": {"solid": {"color": lit("#666666")}}}}]
         if vco:
             visual["visualContainerObjects"] = vco
-        self.visuals.append({"$schema": VC, "name": vid,
+        container = {}
+        if not_blank:   # visual-level filter: <entity>[<column>] is not blank
+            ent, col = not_blank
+            container["filterConfig"] = {"filters": [{
+                "name": f"{vid}_nb", "type": "Categorical", "field": fld(ent, col),
+                "filter": {"Version": 2, "From": [{"Name": "x", "Entity": ent, "Type": 0}],
+                           "Where": [{"Condition": {"Not": {"Expression": {"In": {
+                               "Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "x"}},
+                                                           "Property": col}}],
+                               "Values": [[{"Literal": {"Value": "null"}}]]}}}}}]}}]}
+        self.visuals.append({"$schema": VC, "name": vid, **container,
                              "position": {"x": x, "y": y, "z": len(self.visuals) * 1000, "width": w, "height": h,
                                           "tabOrder": len(self.visuals) * 1000},
                              "visual": visual})
@@ -410,8 +422,8 @@ def pages() -> list[Page]:
     p1 = Page("sales", "1 · Commercial & Churn", filters=[2025])
     p1.text(16, 4, 760, 66, "Commercial Overview — FY2025 vs FY2024",
             "NorthBrew Co. (fictional) · simulated B2B beverage data · churn risk scored on 31-Dec-2025")
-    p1.slicer(860, 12, 200, 52, "dim_outlet", "region", "Region")
-    p1.slicer(1068, 12, 196, 52, "dim_outlet", "channel", "Channel")
+    p1.slicer(860, 4, 200, 64, "dim_outlet", "region", "Region")
+    p1.slicer(1068, 4, 196, 64, "dim_outlet", "channel", "Channel")
     cards = [("fact_sales", "Net Revenue", "Net revenue"), ("fact_sales", "Volume hL", "Volume (hL)"),
              ("fact_sales", "NR per hL", "NR per hL"), ("fact_sales", "NR per hL YoY %", "NR/hL vs PY"),
              ("fact_sales", "GM %", "Gross margin %"), ("churn_scores", "High-Value At-Risk Outlets",
@@ -455,10 +467,16 @@ def pages() -> list[Page]:
     p2.add("clusteredBarChart", 644, 166, 306, 270, {"Category": [C("elasticity", "tier", "Tier")],
                                                       "Y": [M("elasticity", "Estimated Elasticity", "Estimated"),
                                                             M("elasticity", "Planted Elasticity", "Planted truth")]},
+           objects={"dataPoint": [
+               {"properties": {"fill": {"solid": {"color": lit("#257de0")}}}, "selector": {"metadata": "elasticity.Estimated Elasticity"}},
+               {"properties": {"fill": {"solid": {"color": lit("#b8c0ca")}}}, "selector": {"metadata": "elasticity.Planted Elasticity"}}]},
            title="Price elasticity by tier", subtitle="Estimated vs planted")
     p2.add("clusteredBarChart", 958, 166, 306, 270, {"Category": [C("elasticity", "tier", "Tier")],
                                                       "Y": [M("elasticity", "Estimated Promo Lift", "Estimated"),
                                                             M("elasticity", "Planted Promo Lift", "Planted truth")]},
+           objects={"dataPoint": [
+               {"properties": {"fill": {"solid": {"color": lit("#257de0")}}}, "selector": {"metadata": "elasticity.Estimated Promo Lift"}},
+               {"properties": {"fill": {"solid": {"color": lit("#b8c0ca")}}}, "selector": {"metadata": "elasticity.Planted Promo Lift"}}]},
            title="Incremental promo lift by tier", subtitle="Beyond the price effect")
     p2.add("tableEx", 16, 446, 620, 264, {"Values": [
         C("discount_caps", "tier", "Tier"), C("discount_caps", "elasticity", "Elasticity"),
@@ -468,6 +486,7 @@ def pages() -> list[Page]:
     p2.add("clusteredColumnChart", 644, 446, 620, 264, {"Category": [C("dim_promo", "promo_type", "Promo type")],
                                                         "Y": [M("fact_sales", "Net Revenue", "Net revenue")],
                                                         "Series": [C("dim_sku", "tier", "Tier")]},
+           not_blank=("dim_promo", "promo_type"),
            title="Net revenue sold on promotion", subtitle="By promo mechanic and tier, FY2024–25")
 
     # ---------------------------------------------------------------- Page 3: Supply chain
@@ -532,9 +551,9 @@ THEME = {
 
 def build_report() -> None:
     d = RP / "definition"
-    (d / "pages").mkdir(parents=True)
+    (d / "pages").mkdir(parents=True, exist_ok=True)
     res = RP / "StaticResources" / "RegisteredResources"
-    res.mkdir(parents=True)
+    res.mkdir(parents=True, exist_ok=True)
     (res / "NorthBrewLight.json").write_text(json.dumps(THEME, indent=2), encoding="utf-8")
     (RP / "definition.pbir").write_text(json.dumps({
         "$schema": SCHEMA + "item/report/definitionProperties/2.0.0/schema.json", "version": "4.0",
@@ -586,9 +605,11 @@ def export_readable() -> None:
 
 
 def main() -> None:
-    for p in (SM, RP):
+    for p in (SM, RP):   # keep Power BI Desktop's .pbi folder (local settings + data cache)
         if p.exists():
-            shutil.rmtree(p)
+            for child in p.iterdir():
+                if child.name != ".pbi":
+                    shutil.rmtree(child) if child.is_dir() else child.unlink()
     build_semantic_model()
     build_report()
     (OUT / f"{NAME}.pbip").write_text(json.dumps({

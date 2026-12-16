@@ -3,10 +3,10 @@
   "name": "sales_02",
   "position": {
     "x": 1068,
-    "y": 12,
+    "y": 4,
     "z": 2000,
     "width": 196,
-    "height": 52,
+    "height": 64,
     "tabOrder": 2000
   },
   "visual": {

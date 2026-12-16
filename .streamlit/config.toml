@@ -1,0 +1,30 @@
+[theme]
+base = "light"
+primaryColor = "#257de0"
+backgroundColor = "#f6f7f9"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#191919"
+linkColor = "#1b64be"
+font = "Inter, 'Segoe UI', system-ui, sans-serif"
+headingFont = "Inter, 'Segoe UI', system-ui, sans-serif"
+baseRadius = "0.6rem"
+borderColor = "#e3e5e8"
+dataframeBorderColor = "#eceef1"
+dataframeHeaderBackgroundColor = "#f6f7f9"
+showWidgetBorder = true
+showSidebarBorder = true
+metricValueFontWeight = 600
+chartCategoricalColors = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+chartSequentialColors = ["#cce3fd", "#b6d5f8", "#9dc8f7", "#84b9f3", "#6aabf1", "#519ced", "#338ced", "#257de0", "#1b64be", "#0f4a96"]
+
+[theme.sidebar]
+backgroundColor = "#ffffff"
+
+[client]
+toolbarMode = "viewer"
+
+[server]
+runOnSave = false
+
+[browser]
+gatherUsageStats = false
