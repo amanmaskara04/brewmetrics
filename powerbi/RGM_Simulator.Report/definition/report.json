@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.3.0/schema.json",
   "themeCollection": {
     "customTheme": {
-      "name": "NorthBrewLight.json",
+      "name": "BrewMetricsLight.json",
       "reportVersionAtImport": {
         "visual": "2.4.0",
         "report": "3.0.0",
@@ -17,8 +17,8 @@
       "type": "RegisteredResources",
       "items": [
         {
-          "name": "NorthBrewLight.json",
-          "path": "NorthBrewLight.json",
+          "name": "BrewMetricsLight.json",
+          "path": "BrewMetricsLight.json",
           "type": "CustomTheme"
         }
       ]

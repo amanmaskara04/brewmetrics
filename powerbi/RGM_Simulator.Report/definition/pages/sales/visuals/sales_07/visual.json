@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "sales_07",
   "position": {
-    "x": 852,
+    "x": 856,
     "y": 72,
     "z": 7000,
-    "width": 201,
-    "height": 84,
+    "width": 202,
+    "height": 86,
     "tabOrder": 7000
   },
   "visual": {
@@ -29,7 +29,7 @@
               },
               "queryRef": "fact_sales.GM %",
               "nativeQueryRef": "GM %",
-              "displayName": "Gross margin %"
+              "displayName": "Gross margin"
             }
           ]
         }

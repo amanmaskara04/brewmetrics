@@ -2,98 +2,112 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "rgm_09",
   "position": {
-    "x": 16,
-    "y": 446,
+    "x": 892,
+    "y": 166,
     "z": 9000,
-    "width": 620,
-    "height": 264,
+    "width": 372,
+    "height": 276,
     "tabOrder": 9000
   },
   "visual": {
-    "visualType": "tableEx",
+    "visualType": "clusteredBarChart",
     "drillFilterOtherVisuals": true,
     "query": {
       "queryState": {
-        "Values": {
+        "Category": {
           "projections": [
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "discount_caps"
+                      "Entity": "elasticity"
                     }
                   },
                   "Property": "tier"
                 }
               },
-              "queryRef": "discount_caps.tier",
+              "queryRef": "elasticity.tier",
               "nativeQueryRef": "tier",
               "displayName": "Tier"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "elasticity"
+                    }
+                  },
+                  "Property": "Estimated Elasticity"
+                }
+              },
+              "queryRef": "elasticity.Estimated Elasticity",
+              "nativeQueryRef": "Estimated Elasticity",
+              "displayName": "Estimated"
             },
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "discount_caps"
+                      "Entity": "elasticity"
                     }
                   },
-                  "Property": "elasticity"
+                  "Property": "Planted Elasticity"
                 }
               },
-              "queryRef": "discount_caps.elasticity",
-              "nativeQueryRef": "elasticity",
-              "displayName": "Elasticity"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "discount_caps"
-                    }
-                  },
-                  "Property": "promo_lift_pct"
-                }
-              },
-              "queryRef": "discount_caps.promo_lift_pct",
-              "nativeQueryRef": "promo_lift_pct",
-              "displayName": "Promo lift"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "discount_caps"
-                    }
-                  },
-                  "Property": "gm_max_discount"
-                }
-              },
-              "queryRef": "discount_caps.gm_max_discount",
-              "nativeQueryRef": "gm_max_discount",
-              "displayName": "GM-max discount"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "discount_caps"
-                    }
-                  },
-                  "Property": "breakeven_discount_cap"
-                }
-              },
-              "queryRef": "discount_caps.breakeven_discount_cap",
-              "nativeQueryRef": "breakeven_discount_cap",
-              "displayName": "Break-even cap"
+              "queryRef": "elasticity.Planted Elasticity",
+              "nativeQueryRef": "Planted Elasticity",
+              "displayName": "Planted truth"
             }
           ]
         }
       }
+    },
+    "objects": {
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5b5bd6'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "elasticity.Estimated Elasticity"
+          }
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#c9cdd4'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "elasticity.Planted Elasticity"
+          }
+        }
+      ]
     },
     "visualContainerObjects": {
       "title": [
@@ -109,7 +123,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Margin-protecting discount caps'"
+                  "Value": "'Price elasticity by tier'"
                 }
               }
             },
@@ -125,7 +139,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#191919'"
+                      "Value": "'#18181b'"
                     }
                   }
                 }
@@ -147,7 +161,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Deepest discount that keeps gross margin ≥ no-promo level'"
+                  "Value": "'Estimated vs planted truth'"
                 }
               }
             },
@@ -163,7 +177,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#666666'"
+                      "Value": "'#5f6672'"
                     }
                   }
                 }

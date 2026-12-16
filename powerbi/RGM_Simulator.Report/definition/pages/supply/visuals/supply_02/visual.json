@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "supply_02",
   "position": {
-    "x": 266,
+    "x": 226,
     "y": 72,
     "z": 2000,
-    "width": 242,
-    "height": 84,
+    "width": 202,
+    "height": 86,
     "tabOrder": 2000
   },
   "visual": {
@@ -29,7 +29,7 @@
               },
               "queryRef": "stockout_alerts.Stockout Alerts",
               "nativeQueryRef": "Stockout Alerts",
-              "displayName": "SKU-warehouse alerts this weekend"
+              "displayName": "Weekend alerts"
             }
           ]
         }

@@ -2,148 +2,47 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "rgm_06",
   "position": {
-    "x": 16,
-    "y": 166,
+    "x": 1067,
+    "y": 72,
     "z": 6000,
-    "width": 620,
-    "height": 270,
+    "width": 197,
+    "height": 86,
     "tabOrder": 6000
   },
   "visual": {
-    "visualType": "lineChart",
+    "visualType": "card",
     "drillFilterOtherVisuals": true,
     "query": {
       "queryState": {
-        "Category": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "promo_sim_grid"
-                    }
-                  },
-                  "Property": "discount_pct"
-                }
-              },
-              "queryRef": "promo_sim_grid.discount_pct",
-              "nativeQueryRef": "discount_pct",
-              "displayName": "Discount"
-            }
-          ]
-        },
-        "Y": {
+        "Values": {
           "projections": [
             {
               "field": {
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "promo_sim_grid"
+                      "Entity": "discount_caps"
                     }
                   },
-                  "Property": "GM Change vs No Promo"
+                  "Property": "Break-even Discount Cap"
                 }
               },
-              "queryRef": "promo_sim_grid.GM Change vs No Promo",
-              "nativeQueryRef": "GM Change vs No Promo",
-              "displayName": "GM change"
-            }
-          ]
-        },
-        "Series": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "promo_sim_grid"
-                    }
-                  },
-                  "Property": "tier"
-                }
-              },
-              "queryRef": "promo_sim_grid.tier",
-              "nativeQueryRef": "tier",
-              "displayName": "Tier"
+              "queryRef": "discount_caps.Break-even Discount Cap",
+              "nativeQueryRef": "Break-even Discount Cap",
+              "displayName": "Break-even discount cap"
             }
           ]
         }
       }
     },
-    "visualContainerObjects": {
-      "title": [
+    "objects": {
+      "categoryLabels": [
         {
           "properties": {
             "show": {
               "expr": {
                 "Literal": {
                   "Value": "true"
-                }
-              }
-            },
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Gross margin change by discount depth'"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "11D"
-                }
-              }
-            },
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#191919'"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      ],
-      "subTitle": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Above 0% = promo protects margin; crossing 0% = break-even discount cap'"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "9D"
-                }
-              }
-            },
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#666666'"
-                    }
-                  }
                 }
               }
             }

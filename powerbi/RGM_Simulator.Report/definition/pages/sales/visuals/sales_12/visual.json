@@ -3,174 +3,74 @@
   "name": "sales_12",
   "position": {
     "x": 16,
-    "y": 426,
+    "y": 440,
     "z": 12000,
-    "width": 1248,
-    "height": 284,
+    "width": 628,
+    "height": 270,
     "tabOrder": 12000
   },
   "visual": {
-    "visualType": "tableEx",
+    "visualType": "pivotTable",
     "drillFilterOtherVisuals": true,
     "query": {
       "queryState": {
-        "Values": {
+        "Rows": {
           "projections": [
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "at_risk_outlets"
-                    }
-                  },
-                  "Property": "outlet_name"
-                }
-              },
-              "queryRef": "at_risk_outlets.outlet_name",
-              "nativeQueryRef": "outlet_name",
-              "displayName": "Outlet"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "at_risk_outlets"
+                      "Entity": "dim_outlet"
                     }
                   },
                   "Property": "channel"
                 }
               },
-              "queryRef": "at_risk_outlets.channel",
+              "queryRef": "dim_outlet.channel",
               "nativeQueryRef": "channel",
               "displayName": "Channel"
-            },
+            }
+          ]
+        },
+        "Columns": {
+          "projections": [
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "at_risk_outlets"
+                      "Entity": "dim_sku"
                     }
                   },
-                  "Property": "region"
+                  "Property": "tier"
                 }
               },
-              "queryRef": "at_risk_outlets.region",
-              "nativeQueryRef": "region",
-              "displayName": "Region"
-            },
+              "queryRef": "dim_sku.tier",
+              "nativeQueryRef": "tier",
+              "displayName": "Tier"
+            }
+          ]
+        },
+        "Values": {
+          "projections": [
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "at_risk_outlets"
+                      "Entity": "fact_sales"
                     }
                   },
-                  "Property": "sales_rep"
+                  "Property": "Net Revenue $M"
                 }
               },
-              "queryRef": "at_risk_outlets.sales_rep",
-              "nativeQueryRef": "sales_rep",
-              "displayName": "Rep"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "at_risk_outlets"
-                    }
-                  },
-                  "Property": "churn_prob"
-                }
-              },
-              "queryRef": "at_risk_outlets.churn_prob",
-              "nativeQueryRef": "churn_prob",
-              "displayName": "30-day churn risk"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "at_risk_outlets"
-                    }
-                  },
-                  "Property": "nr_90"
-                }
-              },
-              "queryRef": "at_risk_outlets.nr_90",
-              "nativeQueryRef": "nr_90",
-              "displayName": "NR last 90d"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "at_risk_outlets"
-                    }
-                  },
-                  "Property": "driver_1"
-                }
-              },
-              "queryRef": "at_risk_outlets.driver_1",
-              "nativeQueryRef": "driver_1",
-              "displayName": "Driver 1"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "at_risk_outlets"
-                    }
-                  },
-                  "Property": "driver_2"
-                }
-              },
-              "queryRef": "at_risk_outlets.driver_2",
-              "nativeQueryRef": "driver_2",
-              "displayName": "Driver 2"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "at_risk_outlets"
-                    }
-                  },
-                  "Property": "driver_3"
-                }
-              },
-              "queryRef": "at_risk_outlets.driver_3",
-              "nativeQueryRef": "driver_3",
-              "displayName": "Driver 3"
+              "queryRef": "fact_sales.Net Revenue $M",
+              "nativeQueryRef": "Net Revenue $M",
+              "displayName": "Net revenue"
             }
           ]
         }
-      },
-      "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Column": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "at_risk_outlets"
-                  }
-                },
-                "Property": "nr_90"
-              }
-            },
-            "direction": "Descending"
-          }
-        ],
-        "isDefaultSort": false
       }
     },
     "visualContainerObjects": {
@@ -187,7 +87,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'High-value outlets at risk — sales outreach list'"
+                  "Value": "'Channel × tier matrix'"
                 }
               }
             },
@@ -203,7 +103,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#191919'"
+                      "Value": "'#18181b'"
                     }
                   }
                 }
@@ -225,7 +125,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Churn risk ≥ 10% and top-half revenue; drivers from SHAP'"
+                  "Value": "'FY2025 net revenue, $ millions'"
                 }
               }
             },
@@ -241,7 +141,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#666666'"
+                      "Value": "'#5f6672'"
                     }
                   }
                 }

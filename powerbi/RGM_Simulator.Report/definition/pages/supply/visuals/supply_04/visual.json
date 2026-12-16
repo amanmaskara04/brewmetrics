@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "supply_04",
   "position": {
-    "x": 766,
+    "x": 646,
     "y": 72,
     "z": 4000,
-    "width": 242,
-    "height": 84,
+    "width": 202,
+    "height": 86,
     "tabOrder": 4000
   },
   "visual": {
@@ -21,15 +21,15 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "forecast_weekly"
+                      "Entity": "safety_stock"
                     }
                   },
-                  "Property": "Forecast WAPE"
+                  "Property": "Safety Stock Units"
                 }
               },
-              "queryRef": "forecast_weekly.Forecast WAPE",
-              "nativeQueryRef": "Forecast WAPE",
-              "displayName": "Forecast WAPE (weekly)"
+              "queryRef": "safety_stock.Safety Stock Units",
+              "nativeQueryRef": "Safety Stock Units",
+              "displayName": "Safety stock (units)"
             }
           ]
         }

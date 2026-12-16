@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "sales_00",
   "position": {
-    "x": 16,
+    "x": 10,
     "y": 4,
     "z": 0,
-    "width": 760,
-    "height": 66,
+    "width": 800,
+    "height": 64,
     "tabOrder": 0
   },
   "visual": {
@@ -20,11 +20,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Commercial Overview — FY2025 vs FY2024",
+                    "value": "Commercial overview · FY2025 vs FY2024",
                     "textStyle": {
                       "fontWeight": "bold",
-                      "fontSize": "15pt",
-                      "color": "#191919"
+                      "fontSize": "16pt",
+                      "color": "#18181b"
                     }
                   }
                 ]
@@ -32,10 +32,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "NorthBrew Co. (fictional) · simulated B2B beverage data · churn risk scored on 31-Dec-2025",
+                    "value": "BrewMetrics · NorthBrew Co. (fictional) · simulated B2B beverage data, 3,000 outlets × 48 SKUs",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#666666"
+                      "color": "#5f6672"
                     }
                   }
                 ]

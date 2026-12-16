@@ -19,3 +19,6 @@ powerbi/~$*
 powerbi/**/.pbi/localSettings.json
 powerbi/**/.pbi/cache.abf
 powerbi/.schema_cache/
+
+# local reference material (never publish)
+reference ss/

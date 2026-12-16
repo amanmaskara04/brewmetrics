@@ -53,7 +53,7 @@ table at_risk_outlets
 
 	column nr_90
 		dataType: double
-		formatString: $#,0
+		formatString: $#,0.0,"K"
 		lineageTag: 2cbc29f6-5049-5f87-b846-4f5b77ddabec
 		summarizeBy: none
 		sourceColumn: nr_90
@@ -62,7 +62,7 @@ table at_risk_outlets
 
 	column nr_at_risk
 		dataType: double
-		formatString: $#,0
+		formatString: $#,0.0,"K"
 		lineageTag: e3ffb4ad-f400-5398-bcb2-16f43ada08ae
 		summarizeBy: none
 		sourceColumn: nr_at_risk

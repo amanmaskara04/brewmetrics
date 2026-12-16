@@ -5,12 +5,12 @@
     "x": 16,
     "y": 166,
     "z": 9000,
-    "width": 412,
-    "height": 250,
+    "width": 528,
+    "height": 266,
     "tabOrder": 9000
   },
   "visual": {
-    "visualType": "waterfallChart",
+    "visualType": "stackedAreaChart",
     "drillFilterOtherVisuals": true,
     "query": {
       "queryState": {
@@ -21,14 +21,15 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "pvm_step"
+                      "Entity": "dim_date"
                     }
                   },
-                  "Property": "Step"
+                  "Property": "month_name"
                 }
               },
-              "queryRef": "pvm_step.Step",
-              "nativeQueryRef": "Step"
+              "queryRef": "dim_date.month_name",
+              "nativeQueryRef": "month_name",
+              "displayName": "Month"
             }
           ]
         },
@@ -42,12 +43,31 @@
                       "Entity": "fact_sales"
                     }
                   },
-                  "Property": "PVM Value"
+                  "Property": "Net Revenue"
                 }
               },
-              "queryRef": "fact_sales.PVM Value",
-              "nativeQueryRef": "PVM Value",
-              "displayName": "Δ Net revenue"
+              "queryRef": "fact_sales.Net Revenue",
+              "nativeQueryRef": "Net Revenue",
+              "displayName": "Net revenue"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_sku"
+                    }
+                  },
+                  "Property": "tier"
+                }
+              },
+              "queryRef": "dim_sku.tier",
+              "nativeQueryRef": "tier",
+              "displayName": "Tier"
             }
           ]
         }
@@ -67,7 +87,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Net revenue bridge vs FY2024'"
+                  "Value": "'Net revenue by tier'"
                 }
               }
             },
@@ -83,7 +103,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#191919'"
+                      "Value": "'#18181b'"
                     }
                   }
                 }
@@ -105,7 +125,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Price-Volume-Mix at SKU level'"
+                  "Value": "'FY2025, monthly, stacked'"
                 }
               }
             },
@@ -121,7 +141,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#666666'"
+                      "Value": "'#5f6672'"
                     }
                   }
                 }

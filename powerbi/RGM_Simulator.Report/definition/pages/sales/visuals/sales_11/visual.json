@@ -2,15 +2,15 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "sales_11",
   "position": {
-    "x": 856,
+    "x": 932,
     "y": 166,
     "z": 11000,
-    "width": 408,
-    "height": 250,
+    "width": 332,
+    "height": 266,
     "tabOrder": 11000
   },
   "visual": {
-    "visualType": "clusteredBarChart",
+    "visualType": "donutChart",
     "drillFilterOtherVisuals": true,
     "query": {
       "queryState": {
@@ -21,15 +21,15 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "feature_importance"
+                      "Entity": "dim_outlet"
                     }
                   },
-                  "Property": "label"
+                  "Property": "channel"
                 }
               },
-              "queryRef": "feature_importance.label",
-              "nativeQueryRef": "label",
-              "displayName": "Driver"
+              "queryRef": "dim_outlet.channel",
+              "nativeQueryRef": "channel",
+              "displayName": "Channel"
             }
           ]
         },
@@ -40,36 +40,54 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "feature_importance"
+                      "Entity": "fact_sales"
                     }
                   },
-                  "Property": "Mean |SHAP|"
+                  "Property": "Net Revenue"
                 }
               },
-              "queryRef": "feature_importance.Mean |SHAP|",
-              "nativeQueryRef": "Mean |SHAP|"
+              "queryRef": "fact_sales.Net Revenue",
+              "nativeQueryRef": "Net Revenue",
+              "displayName": "Net revenue"
             }
           ]
         }
-      },
-      "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Measure": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "feature_importance"
-                  }
-                },
-                "Property": "Mean |SHAP|"
+      }
+    },
+    "objects": {
+      "legend": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
               }
             },
-            "direction": "Descending"
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Bottom'"
+                }
+              }
+            }
           }
-        ],
-        "isDefaultSort": false
-      }
+        }
+      ],
+      "labels": [
+        {
+          "properties": {
+            "labelStyle": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Percent of total'"
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "visualContainerObjects": {
       "title": [
@@ -85,7 +103,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'What drives churn risk (SHAP)'"
+                  "Value": "'Revenue by channel'"
                 }
               }
             },
@@ -101,7 +119,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#191919'"
+                      "Value": "'#18181b'"
                     }
                   }
                 }
@@ -123,7 +141,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Mean |SHAP| on the out-of-time test set'"
+                  "Value": "'Share of FY2025 net revenue'"
                 }
               }
             },
@@ -139,7 +157,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#666666'"
+                      "Value": "'#5f6672'"
                     }
                   }
                 }

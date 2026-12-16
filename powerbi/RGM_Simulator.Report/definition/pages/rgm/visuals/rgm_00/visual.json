@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "rgm_00",
   "position": {
-    "x": 16,
+    "x": 10,
     "y": 4,
     "z": 0,
-    "width": 900,
-    "height": 66,
+    "width": 800,
+    "height": 64,
     "tabOrder": 0
   },
   "visual": {
@@ -20,11 +20,11 @@
               {
                 "textRuns": [
                   {
-                    "value": "Revenue Growth Management — elasticity, promo lift & discount What-If",
+                    "value": "Revenue Growth Management · how deep can a promotion go?",
                     "textStyle": {
                       "fontWeight": "bold",
-                      "fontSize": "15pt",
-                      "color": "#191919"
+                      "fontSize": "16pt",
+                      "color": "#18181b"
                     }
                   }
                 ]
@@ -32,10 +32,10 @@
               {
                 "textRuns": [
                   {
-                    "value": "Log-log OLS by tier (SKU, channel, region, tier-month fixed effects) · planted ground truth shown for validation",
+                    "value": "Log-log OLS elasticities by tier · What-If discount simulator · planted ground truth shown for validation",
                     "textStyle": {
                       "fontSize": "9pt",
-                      "color": "#666666"
+                      "color": "#5f6672"
                     }
                   }
                 ]

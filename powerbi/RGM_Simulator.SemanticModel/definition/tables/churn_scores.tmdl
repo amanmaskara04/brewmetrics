@@ -21,6 +21,21 @@ table churn_scores
 		displayFolder: Churn
 		lineageTag: 0aa53407-7d4b-5a81-b629-3865e43bdaf2
 
+	measure 'Revenue at Risk (scored)' = SUM ( churn_scores[nr_at_risk] )
+		formatString: $#,0
+		displayFolder: Churn
+		lineageTag: 152db7bc-47d4-5b7a-a26c-553527ba28f6
+
+	measure 'NR 90d' = SUM ( churn_scores[nr_90] )
+		formatString: $#,0
+		displayFolder: Churn
+		lineageTag: b9d844f7-e703-5f1f-b19e-5f4c2dc37113
+
+	measure 'At-Risk Outlets' = CALCULATE ( COUNTROWS ( churn_scores ), churn_scores[risk_band] = "High" )
+		formatString: #,0
+		displayFolder: Churn
+		lineageTag: 1d4e1ce3-c524-556b-9b48-083b0c7a68d7
+
 	column outlet_id
 		dataType: int64
 		formatString: 0
@@ -106,7 +121,7 @@ table churn_scores
 
 	column nr_90
 		dataType: double
-		formatString: $#,0
+		formatString: $#,0.0,"K"
 		lineageTag: 3223a43c-8e93-595e-bdeb-74c4f2c25156
 		summarizeBy: none
 		sourceColumn: nr_90
@@ -115,7 +130,7 @@ table churn_scores
 
 	column nr_at_risk
 		dataType: double
-		formatString: $#,0
+		formatString: $#,0.0,"K"
 		lineageTag: 9f368d6e-e1e0-5125-b5eb-e42326593fca
 		summarizeBy: none
 		sourceColumn: nr_at_risk

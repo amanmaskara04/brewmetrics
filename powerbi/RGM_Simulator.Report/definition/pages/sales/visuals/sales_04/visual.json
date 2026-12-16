@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "sales_04",
   "position": {
-    "x": 225,
+    "x": 226,
     "y": 72,
     "z": 4000,
-    "width": 201,
-    "height": 84,
+    "width": 202,
+    "height": 86,
     "tabOrder": 4000
   },
   "visual": {
@@ -24,12 +24,12 @@
                       "Entity": "fact_sales"
                     }
                   },
-                  "Property": "Volume hL"
+                  "Property": "NR YoY %"
                 }
               },
-              "queryRef": "fact_sales.Volume hL",
-              "nativeQueryRef": "Volume hL",
-              "displayName": "Volume (hL)"
+              "queryRef": "fact_sales.NR YoY %",
+              "nativeQueryRef": "NR YoY %",
+              "displayName": "Net revenue vs PY"
             }
           ]
         }

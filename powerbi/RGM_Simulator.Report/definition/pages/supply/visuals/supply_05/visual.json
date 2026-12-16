@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "supply_05",
   "position": {
-    "x": 1016,
+    "x": 856,
     "y": 72,
     "z": 5000,
-    "width": 242,
-    "height": 84,
+    "width": 202,
+    "height": 86,
     "tabOrder": 5000
   },
   "visual": {
@@ -24,12 +24,12 @@
                       "Entity": "forecast_weekly"
                     }
                   },
-                  "Property": "Naive WAPE"
+                  "Property": "Forecast WAPE"
                 }
               },
-              "queryRef": "forecast_weekly.Naive WAPE",
-              "nativeQueryRef": "Naive WAPE",
-              "displayName": "Naive WAPE (weekly)"
+              "queryRef": "forecast_weekly.Forecast WAPE",
+              "nativeQueryRef": "Forecast WAPE",
+              "displayName": "Forecast WAPE (weekly)"
             }
           ]
         }

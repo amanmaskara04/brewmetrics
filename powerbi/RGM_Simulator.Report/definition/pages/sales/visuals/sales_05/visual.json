@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "sales_05",
   "position": {
-    "x": 434,
+    "x": 436,
     "y": 72,
     "z": 5000,
-    "width": 201,
-    "height": 84,
+    "width": 202,
+    "height": 86,
     "tabOrder": 5000
   },
   "visual": {
@@ -24,12 +24,12 @@
                       "Entity": "fact_sales"
                     }
                   },
-                  "Property": "NR per hL"
+                  "Property": "Volume hL"
                 }
               },
-              "queryRef": "fact_sales.NR per hL",
-              "nativeQueryRef": "NR per hL",
-              "displayName": "NR per hL"
+              "queryRef": "fact_sales.Volume hL",
+              "nativeQueryRef": "Volume hL",
+              "displayName": "Volume (hL)"
             }
           ]
         }

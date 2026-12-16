@@ -1,35 +1,29 @@
-"""NorthBrew RGM & Churn Simulator: Streamlit front end.
+"""BrewMetrics: B2B Churn & Revenue Growth Management Analytics (Streamlit front end).
 
 Run locally:  streamlit run app/streamlit_app.py
 """
+from pathlib import Path
+
 import streamlit as st
 
-st.set_page_config(page_title="BrewMetrics · Churn & RGM Simulator", page_icon="🍺", layout="wide",
-                   initial_sidebar_state="expanded")
+HERE = Path(__file__).parent
+st.set_page_config(page_title="BrewMetrics · B2B Churn & RGM Analytics", page_icon=str(HERE / "static" / "logo.svg"),
+                   layout="wide", initial_sidebar_state="collapsed")
 
 import lib  # noqa: E402  (after set_page_config)
 
 lib.page_setup()
+st.logo(str(HERE / "static" / "wordmark.svg"), icon_image=str(HERE / "static" / "logo.svg"), link=lib.REPO,
+        size="large")
 
-pages = {
-    "Dashboard": [
-        st.Page("views/overview.py", title="Commercial overview", icon=":material/insights:", default=True),
-        st.Page("views/churn.py", title="Outlet churn radar", icon=":material/person_alert:"),
-        st.Page("views/pricing.py", title="Pricing & promotions", icon=":material/sell:"),
-        st.Page("views/supply.py", title="Supply chain", icon=":material/local_shipping:"),
-    ],
-    "Evidence": [
-        st.Page("views/validation.py", title="Real-data validation", icon=":material/verified:"),
-        st.Page("views/about.py", title="Method & data", icon=":material/menu_book:"),
-    ],
-}
-nav = st.navigation(pages, position="sidebar", expanded=True)
-
-with st.sidebar:
-    st.markdown("### 🍺 BrewMetrics")
-    st.markdown('<div class="nb-side">B2B beverage churn &amp; Revenue Growth Management analytics for '
-                '<b>NorthBrew Co.</b>, a fictional brewer; the B2B data is <b>simulated</b> with planted ground truth and '
-                'calibrated on real dunnhumby retail data.</div>', unsafe_allow_html=True)
-    st.link_button("View code on GitHub", lib.REPO, icon=":material/code:", width="stretch")
-
+pages = [
+    st.Page("views/overview.py", title="Overview", icon=":material/monitoring:", default=True, url_path="overview"),
+    st.Page("views/outlets.py", title="Outlets", icon=":material/storefront:", url_path="outlets"),
+    st.Page("views/pricing.py", title="Revenue growth", icon=":material/sell:", url_path="revenue-growth"),
+    st.Page("views/supply.py", title="Supply chain", icon=":material/local_shipping:", url_path="supply-chain"),
+    st.Page("views/models.py", title="Model lab", icon=":material/science:", url_path="model-lab"),
+    st.Page("views/powerbi.py", title="Power BI", icon=":material/bar_chart_4_bars:", url_path="power-bi"),
+    st.Page("views/about.py", title="About", icon=":material/menu_book:", url_path="about"),
+]
+nav = st.navigation(pages, position="top")
 nav.run()

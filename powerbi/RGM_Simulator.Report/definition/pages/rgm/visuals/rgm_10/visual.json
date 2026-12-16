@@ -1,134 +1,95 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "rgm_10",
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "rgm_10_nb",
-        "type": "Categorical",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "dim_promo"
-              }
-            },
-            "Property": "promo_type"
-          }
-        },
-        "filter": {
-          "Version": 2,
-          "From": [
-            {
-              "Name": "x",
-              "Entity": "dim_promo",
-              "Type": 0
-            }
-          ],
-          "Where": [
-            {
-              "Condition": {
-                "Not": {
-                  "Expression": {
-                    "In": {
-                      "Expressions": [
-                        {
-                          "Column": {
-                            "Expression": {
-                              "SourceRef": {
-                                "Source": "x"
-                              }
-                            },
-                            "Property": "promo_type"
-                          }
-                        }
-                      ],
-                      "Values": [
-                        [
-                          {
-                            "Literal": {
-                              "Value": "null"
-                            }
-                          }
-                        ]
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        }
-      }
-    ]
-  },
   "position": {
-    "x": 644,
-    "y": 446,
+    "x": 16,
+    "y": 450,
     "z": 10000,
-    "width": 620,
-    "height": 264,
+    "width": 420,
+    "height": 260,
     "tabOrder": 10000
   },
   "visual": {
-    "visualType": "clusteredColumnChart",
+    "visualType": "tableEx",
     "drillFilterOtherVisuals": true,
     "query": {
       "queryState": {
-        "Category": {
+        "Values": {
           "projections": [
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "dim_promo"
-                    }
-                  },
-                  "Property": "promo_type"
-                }
-              },
-              "queryRef": "dim_promo.promo_type",
-              "nativeQueryRef": "promo_type",
-              "displayName": "Promo type"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fact_sales"
-                    }
-                  },
-                  "Property": "Net Revenue"
-                }
-              },
-              "queryRef": "fact_sales.Net Revenue",
-              "nativeQueryRef": "Net Revenue",
-              "displayName": "Net revenue"
-            }
-          ]
-        },
-        "Series": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "dim_sku"
+                      "Entity": "discount_caps"
                     }
                   },
                   "Property": "tier"
                 }
               },
-              "queryRef": "dim_sku.tier",
+              "queryRef": "discount_caps.tier",
               "nativeQueryRef": "tier",
               "displayName": "Tier"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "discount_caps"
+                    }
+                  },
+                  "Property": "elasticity"
+                }
+              },
+              "queryRef": "discount_caps.elasticity",
+              "nativeQueryRef": "elasticity",
+              "displayName": "Elasticity"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "discount_caps"
+                    }
+                  },
+                  "Property": "promo_lift_pct"
+                }
+              },
+              "queryRef": "discount_caps.promo_lift_pct",
+              "nativeQueryRef": "promo_lift_pct",
+              "displayName": "Promo lift"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "discount_caps"
+                    }
+                  },
+                  "Property": "gm_max_discount"
+                }
+              },
+              "queryRef": "discount_caps.gm_max_discount",
+              "nativeQueryRef": "gm_max_discount",
+              "displayName": "GM-max discount"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "discount_caps"
+                    }
+                  },
+                  "Property": "breakeven_discount_cap"
+                }
+              },
+              "queryRef": "discount_caps.breakeven_discount_cap",
+              "nativeQueryRef": "breakeven_discount_cap",
+              "displayName": "Break-even cap"
             }
           ]
         }
@@ -148,7 +109,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Net revenue sold on promotion'"
+                  "Value": "'Margin-protecting discount caps'"
                 }
               }
             },
@@ -164,7 +125,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#191919'"
+                      "Value": "'#18181b'"
                     }
                   }
                 }
@@ -186,7 +147,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'By promo mechanic and tier, FY2024–25'"
+                  "Value": "'Deepest discount that keeps gross margin ≥ no-promo level'"
                 }
               }
             },
@@ -202,7 +163,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#666666'"
+                      "Value": "'#5f6672'"
                     }
                   }
                 }

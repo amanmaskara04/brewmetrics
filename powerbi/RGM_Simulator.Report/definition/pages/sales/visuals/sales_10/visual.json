@@ -2,15 +2,15 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "sales_10",
   "position": {
-    "x": 436,
+    "x": 552,
     "y": 166,
     "z": 10000,
-    "width": 412,
-    "height": 250,
+    "width": 372,
+    "height": 266,
     "tabOrder": 10000
   },
   "visual": {
-    "visualType": "lineChart",
+    "visualType": "waterfallChart",
     "drillFilterOtherVisuals": true,
     "query": {
       "queryState": {
@@ -21,15 +21,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "dim_date"
+                      "Entity": "pvm_step"
                     }
                   },
-                  "Property": "month_name"
+                  "Property": "Step"
                 }
               },
-              "queryRef": "dim_date.month_name",
-              "nativeQueryRef": "month_name",
-              "displayName": "Month"
+              "queryRef": "pvm_step.Step",
+              "nativeQueryRef": "Step"
             }
           ]
         },
@@ -43,34 +42,57 @@
                       "Entity": "fact_sales"
                     }
                   },
-                  "Property": "NR per hL"
+                  "Property": "PVM Value"
                 }
               },
-              "queryRef": "fact_sales.NR per hL",
-              "nativeQueryRef": "NR per hL"
-            }
-          ]
-        },
-        "Series": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "dim_sku"
-                    }
-                  },
-                  "Property": "tier"
-                }
-              },
-              "queryRef": "dim_sku.tier",
-              "nativeQueryRef": "tier",
-              "displayName": "Tier"
+              "queryRef": "fact_sales.PVM Value",
+              "nativeQueryRef": "PVM Value",
+              "displayName": "Δ Net revenue"
             }
           ]
         }
       }
+    },
+    "objects": {
+      "sentimentColors": [
+        {
+          "properties": {
+            "increaseFill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#16a34a'"
+                    }
+                  }
+                }
+              }
+            },
+            "decreaseFill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#dc2626'"
+                    }
+                  }
+                }
+              }
+            },
+            "totalFill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5b5bd6'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "visualContainerObjects": {
       "title": [
@@ -86,7 +108,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Net revenue per hL by tier'"
+                  "Value": "'Revenue bridge vs FY2024'"
                 }
               }
             },
@@ -102,7 +124,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#191919'"
+                      "Value": "'#18181b'"
                     }
                   }
                 }
@@ -124,7 +146,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'FY2025, monthly'"
+                  "Value": "'Price · Volume · Mix at SKU level (PVM Check = 0)'"
                 }
               }
             },
@@ -140,7 +162,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#666666'"
+                      "Value": "'#5f6672'"
                     }
                   }
                 }

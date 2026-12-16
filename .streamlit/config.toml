@@ -1,24 +1,25 @@
 [theme]
 base = "light"
-primaryColor = "#257de0"
-backgroundColor = "#f6f7f9"
-secondaryBackgroundColor = "#ffffff"
-textColor = "#191919"
-linkColor = "#1b64be"
-font = "Inter, 'Segoe UI', system-ui, sans-serif"
+primaryColor = "#5b5bd6"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f5f6f8"
+textColor = "#18181b"
+linkColor = "#4744b8"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap, 'Segoe UI', system-ui, sans-serif"
 headingFont = "Inter, 'Segoe UI', system-ui, sans-serif"
 baseRadius = "0.6rem"
-borderColor = "#e3e5e8"
-dataframeBorderColor = "#eceef1"
-dataframeHeaderBackgroundColor = "#f6f7f9"
+buttonRadius = "0.55rem"
+borderColor = "#e6e8ec"
+dataframeBorderColor = "#eef0f3"
+dataframeHeaderBackgroundColor = "#fafbfc"
 showWidgetBorder = true
-showSidebarBorder = true
-metricValueFontWeight = 600
-chartCategoricalColors = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
-chartSequentialColors = ["#cce3fd", "#b6d5f8", "#9dc8f7", "#84b9f3", "#6aabf1", "#519ced", "#338ced", "#257de0", "#1b64be", "#0f4a96"]
-
-[theme.sidebar]
-backgroundColor = "#ffffff"
+metricValueFontWeight = 700
+chartCategoricalColors = ["#5b5bd6", "#0d9488", "#ea6a1f", "#d6409f", "#2f8fdb", "#b58a00"]
+chartSequentialColors = ["#f4f4fe", "#e2e2fb", "#c7c6f5", "#a5a4ee", "#8483e4", "#5b5bd6", "#4744b8", "#353194", "#24206b", "#1a1650"]
+greenColor = "#16a34a"
+redColor = "#dc2626"
+orangeColor = "#d97706"
+violetColor = "#5b5bd6"
 
 [client]
 toolbarMode = "viewer"

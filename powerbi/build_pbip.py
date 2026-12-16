@@ -19,9 +19,11 @@ RP = OUT / f"{NAME}.Report"
 SCHEMA = "https://developer.microsoft.com/json-schemas/fabric/"
 T = "\t"
 
-# Validated reference palette (dataviz skill): slots 1-3 pass all-pairs CVD checks -> one per tier
-CORE, PREMIUM, ZERO = "#257de0", "#f47230", "#00b894"
-PALETTE = [CORE, PREMIUM, ZERO, "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+# BrewMetrics palette, shared with the Streamlit app (validated with the dataviz checker):
+# slots 1-3 pass all-pairs CVD checks -> one per tier (Core, Premium, Zero-Alcohol sort alphabetically)
+CORE, PREMIUM, ZERO = "#5b5bd6", "#ea6a1f", "#0d9488"
+PALETTE = [CORE, PREMIUM, ZERO, "#d6409f", "#2f8fdb", "#b58a00", "#64748b", "#8483e4"]
+GOOD, WARN, BAD = "#16a34a", "#d97706", "#dc2626"
 
 
 def gid(seed: str) -> str:
@@ -104,8 +106,8 @@ TABLES: dict[str, dict] = {
 # per-column display formats
 COL_FMT = {"churn_prob": "0%", "discount_pct": "0%", "promo_lift_pct": "0.0%", "true_promo_lift_pct": "0.0%",
            "gm_max_discount": "0%", "breakeven_discount_cap": "0%", "delta_gm_pct": "0.0%",
-           "delta_volume_pct": "0.0%", "delta_nr_pct": "0.0%", "gm_pct": "0.0%", "nr_90": "$#,0",
-           "nr_at_risk": "$#,0", "elasticity": "0.00", "true_elasticity": "0.00", "ci_low": "0.00",
+           "delta_volume_pct": "0.0%", "delta_nr_pct": "0.0%", "gm_pct": "0.0%", "nr_90": '$#,0.0,"K"',
+           "nr_at_risk": '$#,0.0,"K"', "elasticity": "0.00", "true_elasticity": "0.00", "ci_low": "0.00",
            "ci_high": "0.00", "roc_auc": "0.000", "pr_auc": "0.000", "lift_top10": "0.0x", "capture_top10": "0%",
            "base_rate": "0.0%", "projected_on_hand": "#,0", "wkend_fcst": "#,0", "ss_units": "#,0",
            "gap_units": "#,0", "rop_units": "#,0", "ss_combined_units": "#,0", "mean_abs_shap": "0.000"}
@@ -147,6 +149,13 @@ MEASURES: dict[str, list[tuple[str, str, str, str]]] = {   # (name, DAX, format,
         ("PVM Mix", "SUMX ( VALUES ( dim_sku[sku_id] ), [Volume hL] * [NR per hL PY] ) - [Volume hL] * [NR per hL PY]",
          "$#,0", "PVM"),
         ("PVM Check", "[PVM Volume] + [PVM Price] + [PVM Mix] - ( [Net Revenue] - [NR PY] )", "$#,0.00", "PVM"),
+        ("Net Revenue $M", "DIVIDE ( [Net Revenue], 1000000 )", '$#,0.0"M"', "Revenue"),
+        ("Active Outlets", "DISTINCTCOUNT ( fact_sales[outlet_id] )", "#,0", "Revenue"),
+        ("Trade Spend", "SUM ( fact_sales[discount_amt] )", "$#,0", "Revenue"),
+        ("Trade Rate %", "DIVIDE ( [Trade Spend], [Gross Revenue] )", "0.0%", "Revenue"),
+        ("Fill Rate Target", "0.98", "0%", "Supply"),
+        ("Fill Rate Axis Min", "0.9", "0%", "Supply"),
+        ("Fill Rate Axis Max", "1", "0%", "Supply"),
         ("PVM Value", 'SWITCH ( SELECTEDVALUE ( pvm_step[Step] ), "Volume", [PVM Volume], "Mix", [PVM Mix], '
                       '"Price", [PVM Price] )', "$#,0", "PVM"),
     ],
@@ -155,6 +164,10 @@ MEASURES: dict[str, list[tuple[str, str, str, str]]] = {   # (name, DAX, format,
         ("Avg Churn Risk", "AVERAGE ( churn_scores[churn_prob] )", "0.0%", "Churn"),
         ("High-Value At-Risk Outlets", "COUNTROWS ( at_risk_outlets )", "#,0", "Churn"),
         ("Revenue at Risk (annualised)", "SUM ( at_risk_outlets[nr_at_risk] )", "$#,0", "Churn"),
+        ("Revenue at Risk (scored)", "SUM ( churn_scores[nr_at_risk] )", "$#,0", "Churn"),
+        ("NR 90d", "SUM ( churn_scores[nr_90] )", "$#,0", "Churn"),
+        ("At-Risk Outlets", 'CALCULATE ( COUNTROWS ( churn_scores ), churn_scores[risk_band] = "High" )', "#,0",
+         "Churn"),
     ],
     "feature_importance": [("Mean |SHAP|", "SUM ( feature_importance[mean_abs_shap] )", "0.000", "Churn")],
     "elasticity": [
@@ -186,6 +199,8 @@ MEASURES: dict[str, list[tuple[str, str, str, str]]] = {   # (name, DAX, format,
         ("Sim GM Change %", "DIVIDE ( [Sim Gross Margin] - [Base Gross Margin], [Base Gross Margin] )", "+0.0%;-0.0%",
          "What-If"),
         ("Break-even Discount Cap", "MIN ( discount_caps[breakeven_discount_cap] )", "0%", "What-If"),
+        ("Axis Zero", "0", "0%", "What-If"),
+        ("Discount Axis Max", "0.4", "0%", "What-If"),
     ],
     "stockout_alerts": [
         ("Stockout Alerts", "COUNTROWS ( stockout_alerts )", "#,0", "Supply"),
@@ -350,7 +365,7 @@ class Page:
 
     def add(self, vtype: str, x, y, w, h, roles: dict | None = None, title: str | None = None,
             sort: tuple | None = None, objects: dict | None = None, subtitle: str | None = None,
-            not_blank: tuple | None = None):
+            not_blank: tuple | None = None, before: tuple | None = None):
         vid = f"{self.name}_{len(self.visuals):02d}"
         visual: dict = {"visualType": vtype, "drillFilterOtherVisuals": True}
         if roles:
@@ -364,10 +379,10 @@ class Page:
         vco = {}
         if title:
             vco["title"] = [{"properties": {"show": lit(True), "text": lit(title), "fontSize": lit(11),
-                                            "fontColor": {"solid": {"color": lit("#191919")}}}}]
+                                            "fontColor": {"solid": {"color": lit("#18181b")}}}}]
         if subtitle:
             vco["subTitle"] = [{"properties": {"show": lit(True), "text": lit(subtitle), "fontSize": lit(9),
-                                               "fontColor": {"solid": {"color": lit("#666666")}}}}]
+                                               "fontColor": {"solid": {"color": lit("#5f6672")}}}}]
         if vco:
             visual["visualContainerObjects"] = vco
         container = {}
@@ -380,6 +395,14 @@ class Page:
                                "Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "x"}},
                                                            "Property": col}}],
                                "Values": [[{"Literal": {"Value": "null"}}]]}}}}}]}}]}
+        if before:      # visual-level filter: <entity>[<column>] < datetime literal
+            ent, col, iso = before
+            container.setdefault("filterConfig", {"filters": []})["filters"].append({
+                "name": f"{vid}_lt", "type": "Advanced", "field": fld(ent, col),
+                "filter": {"Version": 2, "From": [{"Name": "y", "Entity": ent, "Type": 0}],
+                           "Where": [{"Condition": {"Comparison": {"ComparisonKind": 3, "Left": {"Column": {
+                               "Expression": {"SourceRef": {"Source": "y"}}, "Property": col}},
+                               "Right": {"Literal": {"Value": f"datetime'{iso}'"}}}}}]}})
         self.visuals.append({"$schema": VC, "name": vid, **container,
                              "position": {"x": x, "y": y, "z": len(self.visuals) * 1000, "width": w, "height": h,
                                           "tabOrder": len(self.visuals) * 1000},
@@ -387,8 +410,8 @@ class Page:
 
     def text(self, x, y, w, h, title: str, sub: str):
         objects = {"general": [{"properties": {"paragraphs": [
-            {"textRuns": [{"value": title, "textStyle": {"fontWeight": "bold", "fontSize": "15pt", "color": "#191919"}}]},
-            {"textRuns": [{"value": sub, "textStyle": {"fontSize": "9pt", "color": "#666666"}}]}]}}]}
+            {"textRuns": [{"value": title, "textStyle": {"fontWeight": "bold", "fontSize": "16pt", "color": "#18181b"}}]},
+            {"textRuns": [{"value": sub, "textStyle": {"fontSize": "9pt", "color": "#5f6672"}}]}]}}]}
         self.add("textbox", x, y, w, h, objects=objects)
 
     def card(self, x, y, w, h, entity, measure, label):
@@ -416,135 +439,234 @@ def year_filter(year: int) -> dict:
                        "Values": [[{"Literal": {"Value": f"{year}L"}}]]}}}]}}]}
 
 
+def colors(*pairs) -> dict:
+    """dataPoint fills for named measures: colors(("table.Measure", "#hex"), ...)."""
+    return {"dataPoint": [{"properties": {"fill": {"solid": {"color": lit(c)}}}, "selector": {"metadata": m}}
+                          for m, c in pairs]}
+
+
+def band_colors() -> dict:
+    """Status colours for churn_scores[risk_band] (Low / Elevated / High)."""
+    return {"dataPoint": [
+        {"properties": {"fill": {"solid": {"color": lit(c)}}},
+         "selector": {"data": [{"scopeId": {"Comparison": {"ComparisonKind": 0, "Left": {
+             "Column": {"Expression": {"SourceRef": {"Entity": "churn_scores"}}, "Property": "risk_band"}},
+             "Right": {"Literal": {"Value": f"'{b}'"}}}}}]}}
+        for b, c in [("Low", GOOD), ("Elevated", WARN), ("High", BAD)]]}
+
+
+def header(p: "Page", title: str, sub: str) -> None:
+    p.text(10, 4, 800, 64, title, sub)
+
+
 def pages() -> list[Page]:
-    W = 1280
-    # ---------------------------------------------------------------- Page 1: Sales
-    p1 = Page("sales", "1 · Commercial & Churn", filters=[2025])
-    p1.text(16, 4, 760, 66, "Commercial Overview — FY2025 vs FY2024",
-            "NorthBrew Co. (fictional) · simulated B2B beverage data · churn risk scored on 31-Dec-2025")
-    p1.slicer(860, 4, 200, 64, "dim_outlet", "region", "Region")
-    p1.slicer(1068, 4, 196, 64, "dim_outlet", "channel", "Channel")
-    cards = [("fact_sales", "Net Revenue", "Net revenue"), ("fact_sales", "Volume hL", "Volume (hL)"),
-             ("fact_sales", "NR per hL", "NR per hL"), ("fact_sales", "NR per hL YoY %", "NR/hL vs PY"),
-             ("fact_sales", "GM %", "Gross margin %"), ("churn_scores", "High-Value At-Risk Outlets",
-                                                        "High-value outlets at risk")]
+    G = 8                       # gutter
+    # ---------------------------------------------------------------- Page 1: Commercial overview
+    p1 = Page("sales", "1 · Commercial overview", filters=[2025])
+    header(p1, "Commercial overview · FY2025 vs FY2024",
+           "BrewMetrics · NorthBrew Co. (fictional) · simulated B2B beverage data, 3,000 outlets × 48 SKUs")
+    p1.slicer(824, 10, 216, 54, "dim_outlet", "region", "Region")
+    p1.slicer(1048, 10, 216, 54, "dim_outlet", "channel", "Channel")
+    cards = [("fact_sales", "Net Revenue", "Net revenue"), ("fact_sales", "NR YoY %", "Net revenue vs PY"),
+             ("fact_sales", "Volume hL", "Volume (hL)"), ("fact_sales", "NR per hL", "Net revenue per hL"),
+             ("fact_sales", "GM %", "Gross margin"), ("fact_sales", "Active Outlets", "Active outlets")]
     for i, (e, m, lab) in enumerate(cards):
-        p1.card(16 + i * 209, 72, 201, 84, e, m, lab)
-    p1.add("waterfallChart", 16, 166, 412, 250, {"Category": [C("pvm_step", "Step")], "Y": [M("fact_sales", "PVM Value", "Δ Net revenue")]},
-           title="Net revenue bridge vs FY2024", subtitle="Price-Volume-Mix at SKU level")
-    p1.add("lineChart", 436, 166, 412, 250, {"Category": [C("dim_date", "month_name", "Month")],
-                                              "Y": [M("fact_sales", "NR per hL")], "Series": [C("dim_sku", "tier", "Tier")]},
-           title="Net revenue per hL by tier", subtitle="FY2025, monthly")
-    p1.add("clusteredBarChart", 856, 166, 408, 250, {"Category": [C("feature_importance", "label", "Driver")],
-                                                     "Y": [M("feature_importance", "Mean |SHAP|")]},
-           title="What drives churn risk (SHAP)", subtitle="Mean |SHAP| on the out-of-time test set",
+        p1.card(16 + i * 210, 72, 202, 86, e, m, lab)
+    p1.add("stackedAreaChart", 16, 166, 528, 266, {"Category": [C("dim_date", "month_name", "Month")],
+                                            "Y": [M("fact_sales", "Net Revenue", "Net revenue")],
+                                            "Series": [C("dim_sku", "tier", "Tier")]},
+           title="Net revenue by tier", subtitle="FY2025, monthly, stacked")
+    p1.add("waterfallChart", 552, 166, 372, 266, {"Category": [C("pvm_step", "Step")],
+                                                 "Y": [M("fact_sales", "PVM Value", "Δ Net revenue")]},
+           title="Revenue bridge vs FY2024", subtitle="Price · Volume · Mix at SKU level (PVM Check = 0)",
+           objects={"sentimentColors": [{"properties": {
+               "increaseFill": {"solid": {"color": lit(GOOD)}}, "decreaseFill": {"solid": {"color": lit(BAD)}},
+               "totalFill": {"solid": {"color": lit(CORE)}}}}]})
+    p1.add("donutChart", 932, 166, 332, 266, {"Category": [C("dim_outlet", "channel", "Channel")],
+                                              "Y": [M("fact_sales", "Net Revenue", "Net revenue")]},
+           title="Revenue by channel", subtitle="Share of FY2025 net revenue",
+           objects={"legend": [{"properties": {"show": lit(True), "position": lit("Bottom")}}],
+                    "labels": [{"properties": {"labelStyle": lit("Percent of total")}}]})
+    p1.add("pivotTable", 16, 440, 628, 270, {"Rows": [C("dim_outlet", "channel", "Channel")],
+                                             "Columns": [C("dim_sku", "tier", "Tier")],
+                                             "Values": [M("fact_sales", "Net Revenue $M", "Net revenue")]},
+           title="Channel × tier matrix", subtitle="FY2025 net revenue, $ millions")
+    p1.add("clusteredBarChart", 652, 440, 300, 270, {"Category": [C("dim_sku", "brand", "Brand")],
+                                                     "Y": [M("fact_sales", "NR YoY %", "Growth vs PY")]},
+           title="Brand growth vs FY2024", subtitle="Net revenue YoY %",
+           sort=(fld("fact_sales", "NR YoY %", True), "Descending"))
+    p1.add("clusteredColumnChart", 960, 440, 304, 270, {"Category": [C("dim_sku", "tier", "Tier")],
+                                                        "Y": [M("fact_sales", "NR per hL", "FY2025"),
+                                                              M("fact_sales", "NR per hL PY", "FY2024")]},
+           objects=colors(("fact_sales.NR per hL", CORE), ("fact_sales.NR per hL PY", "#c9cdd4")),
+           title="Net revenue per hL by tier", subtitle="Price & mix quality vs prior year")
+
+    # ---------------------------------------------------------------- Page 2: Outlet churn radar
+    p2 = Page("churn", "2 · Outlet churn radar")
+    header(p2, "Outlet churn radar · who will stop ordering in 30 days?",
+           "XGBoost scores on 31-Dec-2025 (ROC-AUC 0.927 out-of-time) · reasons from SHAP")
+    p2.slicer(824, 10, 216, 54, "dim_outlet", "region", "Region")
+    p2.slicer(1048, 10, 216, 54, "dim_outlet", "channel", "Channel")
+    for i, (m, lab) in enumerate([("Outlets Scored", "Active outlets scored"), ("Avg Churn Risk", "Average churn risk"),
+                                  ("At-Risk Outlets", "High-risk outlets"),
+                                  ("High-Value At-Risk Outlets", "High-value outlets to call"),
+                                  ("Revenue at Risk (scored)", "Annual revenue at risk"),
+                                  ("NR 90d", "Net revenue, last 90 days")]):
+        p2.card(16 + i * 210, 72, 202, 86, "churn_scores", m, lab)
+    p2.add("scatterChart", 16, 166, 520, 276, {"Category": [C("churn_scores", "outlet_name", "Outlet")],
+                                               "Series": [C("churn_scores", "risk_band", "Risk band")],
+                                               "X": [M("churn_scores", "Avg Churn Risk", "Churn risk")],
+                                               "Y": [M("churn_scores", "NR 90d", "Net revenue, 90 days")]},
+           title="Risk vs value", subtitle="Each dot is an outlet; top-right = call first",
+           objects=band_colors())
+    p2.add("treemap", 544, 166, 410, 276, {"Group": [C("churn_scores", "channel", "Channel")],
+                                           "Details": [C("churn_scores", "region", "Region")],
+                                           "Values": [M("churn_scores", "Revenue at Risk (scored)", "Revenue at risk")]},
+           title="Where the revenue at risk sits", subtitle="Channel → region, annualised")
+    p2.add("donutChart", 962, 166, 302, 276, {"Category": [C("churn_scores", "risk_band", "Risk band")],
+                                              "Y": [M("churn_scores", "Outlets Scored", "Outlets")]},
+           title="Outlets by risk band", subtitle="Low < 5% · Elevated · High ≥ 20%",
+           objects={"legend": [{"properties": {"show": lit(True), "position": lit("Bottom")}}], **band_colors()})
+    p2.add("clusteredBarChart", 16, 450, 392, 260, {"Category": [C("feature_importance", "label", "Driver")],
+                                                    "Y": [M("feature_importance", "Mean |SHAP|")]},
+           title="What drives churn risk", subtitle="Mean |SHAP| on the out-of-time test set",
            sort=(fld("feature_importance", "Mean |SHAP|", True), "Descending"))
-    p1.add("tableEx", 16, 426, 1248, 284, {"Values": [
+    p2.add("tableEx", 416, 450, 848, 260, {"Values": [
         C("at_risk_outlets", "outlet_name", "Outlet"), C("at_risk_outlets", "channel", "Channel"),
         C("at_risk_outlets", "region", "Region"), C("at_risk_outlets", "sales_rep", "Rep"),
-        C("at_risk_outlets", "churn_prob", "30-day churn risk"), C("at_risk_outlets", "nr_90", "NR last 90d"),
-        C("at_risk_outlets", "driver_1", "Driver 1"), C("at_risk_outlets", "driver_2", "Driver 2"),
-        C("at_risk_outlets", "driver_3", "Driver 3")]},
-        title="High-value outlets at risk — sales outreach list",
-        subtitle="Churn risk ≥ 10% and top-half revenue; drivers from SHAP",
-        sort=(fld("at_risk_outlets", "nr_90"), "Descending"))
+        C("at_risk_outlets", "churn_prob", "Churn risk"), C("at_risk_outlets", "nr_90", "NR 90d"),
+        C("at_risk_outlets", "driver_1", "Why (top driver)"), C("at_risk_outlets", "driver_2", "Driver 2")]},
+        title="Sales outreach list", subtitle="Churn risk ≥ 10% and top-half revenue · sorted by revenue",
+        sort=(fld("at_risk_outlets", "nr_90"), "Descending"),
+        objects={"values": [{"properties": {"fontSize": lit(9)}}], "columnHeaders": [{"properties": {"fontSize": lit(9)}}]})
 
-    # ---------------------------------------------------------------- Page 2: RGM
-    p2 = Page("rgm", "2 · Pricing & Promotions")
-    p2.text(16, 4, 900, 66, "Revenue Growth Management — elasticity, promo lift & discount What-If",
-            "Log-log OLS by tier (SKU, channel, region, tier-month fixed effects) · planted ground truth shown for validation")
-    p2.slicer(16, 72, 280, 84, "discount_scenario", "Discount %", "What-If discount", single=0.1)
-    for i, (m, lab) in enumerate([("Selected Discount", "Discount applied"),
-                                  ("Sim Volume Change %", "Volume vs no promo"),
+    # ---------------------------------------------------------------- Page 3: RGM
+    p3 = Page("rgm", "3 · Pricing & promotions")
+    header(p3, "Revenue Growth Management · how deep can a promotion go?",
+           "Log-log OLS elasticities by tier · What-If discount simulator · planted ground truth shown for validation")
+    p3.slicer(16, 72, 250, 86, "discount_scenario", "Discount %", "What-If discount", single=0.1)
+    p3.slicer(274, 72, 170, 86, "discount_caps", "tier", "Tier")
+    for i, (m, lab) in enumerate([("Sim Volume Change %", "Volume vs no promo"),
                                   ("Sim NR Change %", "Net revenue vs no promo"),
-                                  ("Sim GM Change %", "Gross margin vs no promo")]):
-        p2.card(304 + i * 241, 72, 233, 84, "discount_caps", m, lab)
-    p2.add("lineChart", 16, 166, 620, 270, {"Category": [C("promo_sim_grid", "discount_pct", "Discount")],
+                                  ("Sim GM Change %", "Gross margin vs no promo"),
+                                  ("Break-even Discount Cap", "Break-even discount cap")]):
+        p3.card(452 + i * 205, 72, 197, 86, "discount_caps", m, lab)
+    p3.add("gauge", 16, 166, 300, 276, {"Y": [M("discount_caps", "Selected Discount", "Discount")],
+                                        "MinValue": [M("discount_caps", "Axis Zero", "Min")],
+                                        "MaxValue": [M("discount_caps", "Discount Axis Max", "Max")],
+                                        "TargetValue": [M("discount_caps", "Break-even Discount Cap", "Cap")]},
+           title="Discount vs break-even cap", subtitle="Needle = what-if discount · target = cap",
+           objects={"dataPoint": [{"properties": {"fill": {"solid": {"color": lit(CORE)}},
+                                                  "target": {"solid": {"color": lit(BAD)}}}}]})
+    p3.add("lineChart", 324, 166, 560, 276, {"Category": [C("promo_sim_grid", "discount_pct", "Discount")],
                                              "Y": [M("promo_sim_grid", "GM Change vs No Promo", "GM change")],
                                              "Series": [C("promo_sim_grid", "tier", "Tier")]},
            title="Gross margin change by discount depth",
-           subtitle="Above 0% = promo protects margin; crossing 0% = break-even discount cap")
-    p2.add("clusteredBarChart", 644, 166, 306, 270, {"Category": [C("elasticity", "tier", "Tier")],
-                                                      "Y": [M("elasticity", "Estimated Elasticity", "Estimated"),
-                                                            M("elasticity", "Planted Elasticity", "Planted truth")]},
-           objects={"dataPoint": [
-               {"properties": {"fill": {"solid": {"color": lit("#257de0")}}}, "selector": {"metadata": "elasticity.Estimated Elasticity"}},
-               {"properties": {"fill": {"solid": {"color": lit("#b8c0ca")}}}, "selector": {"metadata": "elasticity.Planted Elasticity"}}]},
-           title="Price elasticity by tier", subtitle="Estimated vs planted")
-    p2.add("clusteredBarChart", 958, 166, 306, 270, {"Category": [C("elasticity", "tier", "Tier")],
-                                                      "Y": [M("elasticity", "Estimated Promo Lift", "Estimated"),
-                                                            M("elasticity", "Planted Promo Lift", "Planted truth")]},
-           objects={"dataPoint": [
-               {"properties": {"fill": {"solid": {"color": lit("#257de0")}}}, "selector": {"metadata": "elasticity.Estimated Promo Lift"}},
-               {"properties": {"fill": {"solid": {"color": lit("#b8c0ca")}}}, "selector": {"metadata": "elasticity.Planted Promo Lift"}}]},
-           title="Incremental promo lift by tier", subtitle="Beyond the price effect")
-    p2.add("tableEx", 16, 446, 620, 264, {"Values": [
+           subtitle="Above 0% = promo protects margin · crossing 0% = break-even cap")
+    p3.add("clusteredBarChart", 892, 166, 372, 276, {"Category": [C("elasticity", "tier", "Tier")],
+                                                     "Y": [M("elasticity", "Estimated Elasticity", "Estimated"),
+                                                           M("elasticity", "Planted Elasticity", "Planted truth")]},
+           objects=colors(("elasticity.Estimated Elasticity", CORE), ("elasticity.Planted Elasticity", "#c9cdd4")),
+           title="Price elasticity by tier", subtitle="Estimated vs planted truth")
+    p3.add("tableEx", 16, 450, 420, 260, {"Values": [
         C("discount_caps", "tier", "Tier"), C("discount_caps", "elasticity", "Elasticity"),
         C("discount_caps", "promo_lift_pct", "Promo lift"), C("discount_caps", "gm_max_discount", "GM-max discount"),
         C("discount_caps", "breakeven_discount_cap", "Break-even cap")]},
         title="Margin-protecting discount caps", subtitle="Deepest discount that keeps gross margin ≥ no-promo level")
-    p2.add("clusteredColumnChart", 644, 446, 620, 264, {"Category": [C("dim_promo", "promo_type", "Promo type")],
-                                                        "Y": [M("fact_sales", "Net Revenue", "Net revenue")],
-                                                        "Series": [C("dim_sku", "tier", "Tier")]},
+    p3.add("clusteredColumnChart", 444, 450, 380, 260, {"Category": [C("elasticity", "tier", "Tier")],
+                                                        "Y": [M("elasticity", "Estimated Promo Lift", "Estimated"),
+                                                              M("elasticity", "Planted Promo Lift", "Planted truth")]},
+           objects=colors(("elasticity.Estimated Promo Lift", PREMIUM), ("elasticity.Planted Promo Lift", "#c9cdd4")),
+           title="Incremental promo lift", subtitle="Volume beyond the price effect")
+    p3.add("ribbonChart", 832, 450, 432, 260, {"Category": [C("dim_promo", "promo_type", "Promo type")],
+                                               "Y": [M("fact_sales", "Net Revenue", "Net revenue")],
+                                               "Series": [C("dim_sku", "tier", "Tier")]},
            not_blank=("dim_promo", "promo_type"),
-           title="Net revenue sold on promotion", subtitle="By promo mechanic and tier, FY2024–25")
+           title="Net revenue sold on promotion", subtitle="By mechanic and tier, FY2024–25")
 
-    # ---------------------------------------------------------------- Page 3: Supply chain
-    p3 = Page("supply", "3 · Supply Chain")
-    p3.text(16, 4, 900, 66, "Supply Chain — safety stock & pre-weekend stockout radar",
-            "SS = Z·σ·√LT (Z = 1.65, 95% service) · 4-week same-weekday rolling forecast · Thursday check for Fri–Sun")
+    # ---------------------------------------------------------------- Page 4: Supply chain
+    p4 = Page("supply", "4 · Supply chain")
+    header(p4, "Supply chain · which SKUs will run out before the weekend?",
+           "SS = Z·σ·√LT (Z = 1.65, 95% service) · 4-week same-weekday forecast · Thursday check for Fri–Sun")
     for i, (e, m, lab) in enumerate([("fact_sales", "Fill Rate %", "Fill rate (2 yrs)"),
-                                     ("stockout_alerts", "Stockout Alerts", "SKU-warehouse alerts this weekend"),
-                                     ("stockout_alerts", "Shortfall Units", "Units short vs forecast + SS"),
+                                     ("stockout_alerts", "Stockout Alerts", "Weekend alerts"),
+                                     ("stockout_alerts", "Shortfall Units", "Units short vs need"),
+                                     ("safety_stock", "Safety Stock Units", "Safety stock (units)"),
                                      ("forecast_weekly", "Forecast WAPE", "Forecast WAPE (weekly)"),
                                      ("forecast_weekly", "Naive WAPE", "Naive WAPE (weekly)")]):
-        p3.card(16 + i * 250, 72, 242, 84, e, m, lab)
-    p3.add("tableEx", 16, 166, 640, 300, {"Values": [
+        p4.card(16 + i * 210, 72, 202, 86, e, m, lab)
+    p4.add("gauge", 16, 166, 300, 276, {"Y": [M("fact_sales", "Fill Rate %", "Fill rate")],
+                                        "MinValue": [M("fact_sales", "Fill Rate Axis Min", "Min")],
+                                        "MaxValue": [M("fact_sales", "Fill Rate Axis Max", "Max")],
+                                        "TargetValue": [M("fact_sales", "Fill Rate Target", "Target")]},
+           title="Service level", subtitle="Fill rate vs 98% target",
+           objects={"dataPoint": [{"properties": {"fill": {"solid": {"color": lit(CORE)}},
+                                                  "target": {"solid": {"color": lit(BAD)}}}}]})
+    p4.add("lineChart", 324, 166, 940, 276, {"Category": [C("forecast_weekly", "week", "Week")],
+                                             "Y": [M("forecast_weekly", "Actual Units", "Actual"),
+                                                   M("forecast_weekly", "Forecast Units (4-wk rolling)", "Forecast")]},
+           objects=colors(("forecast_weekly.Actual Units", CORE), ("forecast_weekly.Forecast Units (4-wk rolling)",
+                                                                   PREMIUM)),
+           before=("forecast_weekly", "week", "2025-12-29T00:00:00"),
+           title="Weekly demand: forecast vs actual", subtitle="All SKUs and warehouses, FY2025 scoring window")
+    p4.add("tableEx", 16, 450, 620, 260, {"Values": [
         C("stockout_alerts", "warehouse_name", "Warehouse"), C("stockout_alerts", "sku_name", "SKU"),
-        C("stockout_alerts", "tier", "Tier"), C("stockout_alerts", "projected_on_hand", "Projected on hand"),
+        C("stockout_alerts", "projected_on_hand", "On hand"),
         C("stockout_alerts", "wkend_fcst", "Fri–Sun forecast"), C("stockout_alerts", "ss_units", "Safety stock"),
         C("stockout_alerts", "gap_units", "Gap")]},
         title="Pre-weekend stockout alerts", subtitle="Latest Thursday check · sorted by gap",
-        sort=(fld("stockout_alerts", "gap_units"), "Descending"))
-    p3.add("lineChart", 664, 166, 600, 300, {"Category": [C("forecast_weekly", "week", "Week")],
-                                              "Y": [M("forecast_weekly", "Actual Units", "Actual"),
-                                                    M("forecast_weekly", "Forecast Units (4-wk rolling)", "Forecast")]},
-           title="Weekly demand: forecast vs actual", subtitle="All SKUs and warehouses, FY2025")
-    p3.add("clusteredBarChart", 16, 476, 640, 234, {"Category": [C("safety_stock", "warehouse_name", "Warehouse")],
-                                                     "Y": [M("safety_stock", "Safety Stock Units", "Safety stock")],
-                                                     "Series": [C("safety_stock", "tier", "Tier")]},
-           title="Safety stock by warehouse and tier", subtitle="Units, last 8 weeks of demand")
-    p3.add("lineChart", 664, 476, 600, 234, {"Category": [C("dim_date", "week_start", "Week")],
-                                              "Y": [M("fact_sales", "Fill Rate %", "Fill rate")]},
+        sort=(fld("stockout_alerts", "gap_units"), "Descending"),
+        objects={"values": [{"properties": {"fontSize": lit(9)}}], "columnHeaders": [{"properties": {"fontSize": lit(9)}}]})
+    p4.add("treemap", 644, 450, 300, 260, {"Group": [C("safety_stock", "warehouse_name", "Warehouse")],
+                                           "Details": [C("safety_stock", "tier", "Tier")],
+                                           "Values": [M("safety_stock", "Safety Stock Units", "Safety stock")]},
+           title="Where the buffer sits", subtitle="Safety stock by warehouse → tier")
+    p4.add("lineChart", 952, 450, 312, 260, {"Category": [C("dim_date", "week_start", "Week")],
+                                             "Y": [M("fact_sales", "Fill Rate %", "Fill rate")]},
            title="Weekly fill rate", subtitle="Delivered ÷ ordered units")
-    return [p1, p2, p3]
+    return [p1, p2, p3, p4]
 
 
+INK, INK2, LINE = "#18181b", "#5f6672", "#e6e8ec"
 THEME = {
-    "name": "NorthBrew Light",
+    "name": "BrewMetrics Light",
     "dataColors": PALETTE,
-    "background": "#ffffff", "foreground": "#191919", "tableAccent": CORE,
-    "good": "#0aac23", "neutral": "#fbb315", "bad": "#dc3c3d",
-    "maximum": "#1757ac", "center": "#efefef", "minimum": "#cce3fd",
+    "background": "#ffffff", "foreground": INK, "tableAccent": CORE,
+    "good": GOOD, "neutral": WARN, "bad": BAD,
+    "maximum": "#353194", "center": "#c7c6f5", "minimum": "#f4f4fe",
     "textClasses": {
-        "title": {"fontFace": "Segoe UI Semibold", "fontSize": 11, "color": "#191919"},
-        "label": {"fontFace": "Segoe UI", "fontSize": 9, "color": "#666666"},
-        "callout": {"fontFace": "Segoe UI Semibold", "fontSize": 22, "color": "#191919"},
-        "header": {"fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#191919"}},
+        "title": {"fontFace": "Segoe UI Semibold", "fontSize": 11, "color": INK},
+        "label": {"fontFace": "Segoe UI", "fontSize": 9, "color": INK2},
+        "callout": {"fontFace": "Segoe UI Semibold", "fontSize": 24, "color": INK},
+        "header": {"fontFace": "Segoe UI Semibold", "fontSize": 12, "color": INK}},
     "visualStyles": {
         "*": {"*": {
             "background": [{"show": True, "color": {"solid": {"color": "#ffffff"}}, "transparency": 0}],
-            "border": [{"show": True, "color": {"solid": {"color": "#e7e7e7"}}, "radius": 8}],
-            "padding": [{"top": 8, "bottom": 8, "left": 10, "right": 10}],
+            "border": [{"show": True, "color": {"solid": {"color": LINE}}, "radius": 12}],
+            "padding": [{"top": 10, "bottom": 8, "left": 12, "right": 12}],
             "dropShadow": [{"show": False}],
-            "categoryAxis": [{"gridlineColor": {"solid": {"color": "#e7e7e7"}}, "labelColor": {"solid": {"color": "#666666"}}}],
-            "valueAxis": [{"gridlineColor": {"solid": {"color": "#e7e7e7"}}, "labelColor": {"solid": {"color": "#666666"}}}],
-            "legend": [{"labelColor": {"solid": {"color": "#666666"}}, "position": "Top"}]}},
-        "page": {"*": {"background": [{"color": {"solid": {"color": "#f9f9f9"}}, "transparency": 0}]}},
-        "textbox": {"*": {"background": [{"show": False}], "border": [{"show": False}]}},
+            "visualHeader": [{"show": False}],
+            "categoryAxis": [{"gridlineColor": {"solid": {"color": "#eef0f3"}}, "labelColor": {"solid": {"color": INK2}},
+                              "showAxisTitle": False}],
+            "valueAxis": [{"gridlineColor": {"solid": {"color": "#eef0f3"}}, "labelColor": {"solid": {"color": INK2}},
+                           "showAxisTitle": False, "gridlineStyle": "dotted"}],
+            "legend": [{"labelColor": {"solid": {"color": INK2}}, "position": "Top", "showTitle": False}]}},
+        "page": {"*": {"background": [{"color": {"solid": {"color": "#f6f7f9"}}, "transparency": 0}],
+                       "outspace": [{"color": {"solid": {"color": "#eceef2"}}}]}},
+        "textbox": {"*": {"background": [{"show": False}], "border": [{"show": False}],
+                          "padding": [{"top": 4, "bottom": 0, "left": 6, "right": 6}]}},
         "lineChart": {"*": {"lineStyles": [{"strokeWidth": 2}]}},
-        "card": {"*": {"labels": [{"color": {"solid": {"color": "#191919"}}, "fontSize": 22}],
-                       "categoryLabels": [{"color": {"solid": {"color": "#666666"}}, "fontSize": 9}]}},
+        "stackedAreaChart": {"*": {"lineStyles": [{"strokeWidth": 1}]}},
+        "card": {"*": {"labels": [{"color": {"solid": {"color": INK}}, "fontSize": 24, "fontFamily": "Segoe UI Semibold"}],
+                       "categoryLabels": [{"color": {"solid": {"color": INK2}}, "fontSize": 9}]}},
+        "slicer": {"*": {"header": [{"fontColor": {"solid": {"color": INK2}}, "textSize": 9}],
+                         "items": [{"fontColor": {"solid": {"color": INK}}, "textSize": 10}]}},
+        "tableEx": {"*": {"grid": [{"gridHorizontalColor": {"solid": {"color": "#eef0f3"}}, "rowPadding": 3}],
+                          "columnHeaders": [{"fontColor": {"solid": {"color": INK2}},
+                                             "backColor": {"solid": {"color": "#fafbfc"}}}],
+                          "values": [{"backColorSecondary": {"solid": {"color": "#fafbfc"}}}]}},
+        "pivotTable": {"*": {"columnHeaders": [{"fontColor": {"solid": {"color": INK2}},
+                                                "backColor": {"solid": {"color": "#fafbfc"}}}]}},
     },
 }
 
@@ -554,7 +676,7 @@ def build_report() -> None:
     (d / "pages").mkdir(parents=True, exist_ok=True)
     res = RP / "StaticResources" / "RegisteredResources"
     res.mkdir(parents=True, exist_ok=True)
-    (res / "NorthBrewLight.json").write_text(json.dumps(THEME, indent=2), encoding="utf-8")
+    (res / "BrewMetricsLight.json").write_text(json.dumps(THEME, indent=2), encoding="utf-8")
     (RP / "definition.pbir").write_text(json.dumps({
         "$schema": SCHEMA + "item/report/definitionProperties/2.0.0/schema.json", "version": "4.0",
         "datasetReference": {"byPath": {"path": f"../{NAME}.SemanticModel"}}}, indent=2))
@@ -562,11 +684,11 @@ def build_report() -> None:
         "$schema": SCHEMA + "item/report/definition/versionMetadata/1.0.0/schema.json", "version": "2.0.0"}, indent=2))
     (d / "report.json").write_text(json.dumps({
         "$schema": SCHEMA + "item/report/definition/report/3.3.0/schema.json",
-        "themeCollection": {"customTheme": {"name": "NorthBrewLight.json", "reportVersionAtImport":
+        "themeCollection": {"customTheme": {"name": "BrewMetricsLight.json", "reportVersionAtImport":
                                             {"visual": "2.4.0", "report": "3.0.0", "page": "2.3.0"},
                                             "type": "RegisteredResources"}},
         "resourcePackages": [{"name": "RegisteredResources", "type": "RegisteredResources",
-                              "items": [{"name": "NorthBrewLight.json", "path": "NorthBrewLight.json",
+                              "items": [{"name": "BrewMetricsLight.json", "path": "BrewMetricsLight.json",
                                          "type": "CustomTheme"}]}],
         "settings": {"useStylableVisualContainerHeader": True, "defaultDrillFilterOtherVisuals": True,
                      "allowChangeFilterTypes": True, "useEnhancedTooltips": True}}, indent=2))
@@ -618,7 +740,7 @@ def main() -> None:
     export_readable()
     n_measures = sum(len(v) for v in MEASURES.values())
     print(f"built {NAME}.pbip: {len(TABLES) + len(CALC_TABLES)} tables, {len(RELATIONSHIPS)} relationships, "
-          f"{n_measures} measures, {sum(len(p.visuals) for p in pages())} visuals on 3 pages")
+          f"{n_measures} measures, {sum(len(p.visuals) for p in pages())} visuals on {len(pages())} pages")
 
 
 if __name__ == "__main__":

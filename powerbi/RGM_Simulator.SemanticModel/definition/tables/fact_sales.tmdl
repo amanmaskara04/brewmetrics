@@ -86,6 +86,41 @@ table fact_sales
 		displayFolder: PVM
 		lineageTag: 4e70b756-2d47-5a53-98ff-17637093b3d6
 
+	measure 'Net Revenue $M' = DIVIDE ( [Net Revenue], 1000000 )
+		formatString: $#,0.0"M"
+		displayFolder: Revenue
+		lineageTag: fa064ed5-b5ac-5d98-94ff-3563cc497bd9
+
+	measure 'Active Outlets' = DISTINCTCOUNT ( fact_sales[outlet_id] )
+		formatString: #,0
+		displayFolder: Revenue
+		lineageTag: 21b26270-3981-5b20-848d-e3d70ba3970d
+
+	measure 'Trade Spend' = SUM ( fact_sales[discount_amt] )
+		formatString: $#,0
+		displayFolder: Revenue
+		lineageTag: cfed9c3a-68f6-5d05-8fc9-35d36ce7f4e3
+
+	measure 'Trade Rate %' = DIVIDE ( [Trade Spend], [Gross Revenue] )
+		formatString: 0.0%
+		displayFolder: Revenue
+		lineageTag: 86aeeb51-9cba-5f64-9d4b-92d05e973f2f
+
+	measure 'Fill Rate Target' = 0.98
+		formatString: 0%
+		displayFolder: Supply
+		lineageTag: 2795a29a-2512-5998-80e2-bdb080a258e8
+
+	measure 'Fill Rate Axis Min' = 0.9
+		formatString: 0%
+		displayFolder: Supply
+		lineageTag: a76ed5a6-ebce-5d07-9b37-c68867878754
+
+	measure 'Fill Rate Axis Max' = 1
+		formatString: 0%
+		displayFolder: Supply
+		lineageTag: 92983b7f-cc61-52d1-97d0-e80bdbc10b2d
+
 	measure 'PVM Value' = SWITCH ( SELECTEDVALUE ( pvm_step[Step] ), "Volume", [PVM Volume], "Mix", [PVM Mix], "Price", [PVM Price] )
 		formatString: $#,0
 		displayFolder: PVM

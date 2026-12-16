@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "sales_08",
   "position": {
-    "x": 1061,
+    "x": 1066,
     "y": 72,
     "z": 8000,
-    "width": 201,
-    "height": 84,
+    "width": 202,
+    "height": 86,
     "tabOrder": 8000
   },
   "visual": {
@@ -21,15 +21,15 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "churn_scores"
+                      "Entity": "fact_sales"
                     }
                   },
-                  "Property": "High-Value At-Risk Outlets"
+                  "Property": "Active Outlets"
                 }
               },
-              "queryRef": "churn_scores.High-Value At-Risk Outlets",
-              "nativeQueryRef": "High-Value At-Risk Outlets",
-              "displayName": "High-value outlets at risk"
+              "queryRef": "fact_sales.Active Outlets",
+              "nativeQueryRef": "Active Outlets",
+              "displayName": "Active outlets"
             }
           ]
         }

@@ -56,6 +56,16 @@ table discount_caps
 		displayFolder: What-If
 		lineageTag: 130d3e50-75f3-5d2e-a174-b0093a54498c
 
+	measure 'Axis Zero' = 0
+		formatString: 0%
+		displayFolder: What-If
+		lineageTag: 55cc9649-3169-505e-8e7e-c9e69f722dba
+
+	measure 'Discount Axis Max' = 0.4
+		formatString: 0%
+		displayFolder: What-If
+		lineageTag: 21ea5e0d-d3bd-558b-81e9-bc328567d442
+
 	column tier
 		dataType: string
 		lineageTag: f701234f-c7a5-536c-8dec-5e56c3e38fda

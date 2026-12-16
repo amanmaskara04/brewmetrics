@@ -2,57 +2,159 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "supply_09",
   "position": {
-    "x": 664,
-    "y": 476,
+    "x": 16,
+    "y": 450,
     "z": 9000,
-    "width": 600,
-    "height": 234,
+    "width": 620,
+    "height": 260,
     "tabOrder": 9000
   },
   "visual": {
-    "visualType": "lineChart",
+    "visualType": "tableEx",
     "drillFilterOtherVisuals": true,
     "query": {
       "queryState": {
-        "Category": {
+        "Values": {
           "projections": [
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "dim_date"
+                      "Entity": "stockout_alerts"
                     }
                   },
-                  "Property": "week_start"
+                  "Property": "warehouse_name"
                 }
               },
-              "queryRef": "dim_date.week_start",
-              "nativeQueryRef": "week_start",
-              "displayName": "Week"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
+              "queryRef": "stockout_alerts.warehouse_name",
+              "nativeQueryRef": "warehouse_name",
+              "displayName": "Warehouse"
+            },
             {
               "field": {
-                "Measure": {
+                "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "fact_sales"
+                      "Entity": "stockout_alerts"
                     }
                   },
-                  "Property": "Fill Rate %"
+                  "Property": "sku_name"
                 }
               },
-              "queryRef": "fact_sales.Fill Rate %",
-              "nativeQueryRef": "Fill Rate %",
-              "displayName": "Fill rate"
+              "queryRef": "stockout_alerts.sku_name",
+              "nativeQueryRef": "sku_name",
+              "displayName": "SKU"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "stockout_alerts"
+                    }
+                  },
+                  "Property": "projected_on_hand"
+                }
+              },
+              "queryRef": "stockout_alerts.projected_on_hand",
+              "nativeQueryRef": "projected_on_hand",
+              "displayName": "On hand"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "stockout_alerts"
+                    }
+                  },
+                  "Property": "wkend_fcst"
+                }
+              },
+              "queryRef": "stockout_alerts.wkend_fcst",
+              "nativeQueryRef": "wkend_fcst",
+              "displayName": "Fri–Sun forecast"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "stockout_alerts"
+                    }
+                  },
+                  "Property": "ss_units"
+                }
+              },
+              "queryRef": "stockout_alerts.ss_units",
+              "nativeQueryRef": "ss_units",
+              "displayName": "Safety stock"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "stockout_alerts"
+                    }
+                  },
+                  "Property": "gap_units"
+                }
+              },
+              "queryRef": "stockout_alerts.gap_units",
+              "nativeQueryRef": "gap_units",
+              "displayName": "Gap"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "stockout_alerts"
+                  }
+                },
+                "Property": "gap_units"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
       }
+    },
+    "objects": {
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "visualContainerObjects": {
       "title": [
@@ -68,7 +170,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Weekly fill rate'"
+                  "Value": "'Pre-weekend stockout alerts'"
                 }
               }
             },
@@ -84,7 +186,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#191919'"
+                      "Value": "'#18181b'"
                     }
                   }
                 }
@@ -106,7 +208,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Delivered ÷ ordered units'"
+                  "Value": "'Latest Thursday check · sorted by gap'"
                 }
               }
             },
@@ -122,7 +224,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#666666'"
+                      "Value": "'#5f6672'"
                     }
                   }
                 }

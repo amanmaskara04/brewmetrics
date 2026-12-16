@@ -8,218 +8,232 @@ import streamlit as st
 
 import lib
 
-lib.hero("Supply chain", "Which SKUs will run out before the weekend?",
-         "Safety stock Z·σ·√LT per SKU-warehouse, a 4-week same-weekday rolling forecast, and a Thursday check "
-         "that flags any line whose stock won't cover Friday–Sunday demand plus safety stock.")
-
-ss = lib.load("safety_stock")
+ctx = lib.header("Supply chain", "local_shipping", filters=("warehouse", "tier"))
+W = ctx.win
 inv = lib.results().get("inventory_results", {})
-so = lib.load("stockout_latest")
-hist = lib.load("stockout_history")
-fc = lib.load("forecast_weekly")
+ss = lib.apply(lib.load("safety_stock"), ctx)
+so = lib.apply(lib.load("stockout_latest"), ctx)
+hist = lib.apply(lib.load("stockout_history"), ctx).copy()
+hist["snapshot_date"] = pd.to_datetime(hist.snapshot_date)
+fc = lib.apply(lib.load("forecast_weekly"), ctx).copy()
 fc["week"] = pd.to_datetime(fc.week)
+sal = lib.apply(lib.sales(), ctx)
+if ss.empty:
+    st.warning("No SKU-warehouse lines match these filters.")
+    st.stop()
 
+# ------------------------------------------------------------------ KPIs
+fm = sal.groupby("month").agg(o=("qty_ordered", "sum"), d=("qty_delivered", "sum")).reindex(lib.MONTHS).fillna(0)
+fill = lambda m: fm.loc[m, "d"].sum() / fm.loc[m, "o"].sum()  # noqa: E731
+f_cur, f_a, f_b = fill(W.cur), fill(W.a), fill(W.b)
+spark = (fm.d / fm.o).loc[lib.MONTHS[-max(W.n, 12):]]
+lib.section("Service & inventory health", "Fill rate = delivered ÷ ordered cases. Alerts come from a Thursday check of "
+                                          "projected stock vs Friday–Sunday demand plus safety stock.",
+            sql=["feat.daily_sku_demand", "bi.stockout_risk_latest"], key="sv",
+            export=so, export_name="brewmetrics_stockout_check.csv")
 k = st.columns(5)
-s_all = lib.sales()
-fill = s_all.qty_delivered.sum() / s_all.qty_ordered.sum()
-k[0].metric("Fill rate", f"{fill:.1%}", border=True)
-k[1].metric("Weekend alerts", f"{int(so.risk_flag.sum())}", f"of {len(so)} lines", delta_color="off",
-            delta_arrow="off", border=True)
-k[2].metric("Shortfalls caught", f"{inv.get('flag_recall', 0):.0%}",
-            f"precision {inv.get('flag_precision', 0):.0%}", delta_color="off", delta_arrow="off", border=True,
-            help="Of weekends that actually ran short, the share flagged on Thursday.")
-k[3].metric("Daily forecast WAPE", f"{inv.get('wape_daily_rolling4', 0):.1%}",
-            f"{inv.get('wape_daily_rolling4', 0) - inv.get('wape_daily_naive', 0):+.1%} vs naive", delta_color="inverse",
-            border=True)
-k[4].metric("Checks back-tested", f"{inv.get('n_thursday_checks', 0):,}", border=True)
+lib.kpi(k[0], "Fill rate", lib.pct(f_cur), f"{(f_a - f_b) * 100:+.2f} pts {W.vs}", spark=spark.round(4), kind="line",
+        help="Tier filter applies (the warehouse filter does not: orders are not tagged by warehouse here).")
+lib.kpi(k[1], "Weekend alerts", f"{int(so.risk_flag.sum())}", f"of {len(so)} lines", neutral=True,
+        help="SKU-warehouse lines flagged at the latest Thursday check.")
+lib.kpi(k[2], "Shortfalls caught", f"{inv.get('flag_recall', 0):.0%}", f"precision {inv.get('flag_precision', 0):.0%}",
+        neutral=True, help="Back-test: of weekends that actually ran short, the share flagged on Thursday.")
+wape, wape_n = inv.get("wape_daily_rolling4", 0), inv.get("wape_daily_naive", 0)
+lib.kpi(k[3], "Daily forecast WAPE", f"{wape:.1%}", f"{(wape - wape_n) * 100:+.1f} pts vs naive", inverse=True)
+lib.kpi(k[4], "Safety stock (units)", lib.num(ss.ss_units.sum()), "at 95% service", neutral=True)
 
-tab_ss, tab_alert, tab_fc = st.tabs(["Safety-stock calculator", "Weekend stockout radar", "Forecast vs actual"])
+# ------------------------------------------------------------------ gauge + tightest lines
+c1, c2 = st.columns([1, 1.6], gap="small")
+target = 0.98
+with c1, lib.card("Service level", f"Fill rate vs a {target:.0%} target · {W.label}", key="svc"):
+    fig = go.Figure(go.Indicator(
+        mode="gauge+number+delta", value=f_cur * 100,
+        number=dict(suffix="%", valueformat=".1f", font=dict(size=44, color=lib.INK)),
+        delta=dict(reference=target * 100, valueformat=".2f", suffix=" pts", increasing=dict(color=lib.UP),
+                   decreasing=dict(color=lib.DOWN)),
+        gauge=dict(axis=dict(range=[90, 100], ticksuffix="%", tickcolor=lib.AXIS, tickfont=dict(color=lib.INK2)),
+                   bar=dict(color=lib.ACCENT, thickness=0.3), bgcolor="#f1f2f5", borderwidth=0,
+                   steps=[dict(range=[90, target * 100], color="#fdecec"), dict(range=[target * 100, 100],
+                                                                               color="#e8f6ee")],
+                   threshold=dict(line=dict(color=lib.INK, width=3), thickness=0.85, value=target * 100))))
+    fig.update_layout(margin=dict(t=30, b=10, l=46, r=46))
+    lib.chart(fig, 300, key="sp_gauge")
+    lib.note(f"{fm.loc[W.cur, 'o'].sum() - fm.loc[W.cur, 'd'].sum():,.0f} cases ordered but not delivered in the "
+             f"{W.label}.")
 
-# ================================================================== safety stock
-with tab_ss:
-    c0, c1 = st.columns([1, 2.3], gap="large")
+a = so.sort_values("gap_units", ascending=False).head(12)[::-1]
+lab = a.sku_name.str.replace(r" \d+x\d+.*$", "", regex=True) + " · " + a.warehouse_name.str.split().str[0]
+with c2, lib.card("Tightest lines this weekend", "Projected stock (bar) vs weekend forecast + safety stock (tick)",
+                  verified="Back-tested: the Thursday check caught "
+                           f"{inv.get('flag_recall', 0):.0%} of real weekend shortfalls", key="tight",
+                  data=so.sort_values("gap_units", ascending=False)):
+    fig = go.Figure()
+    fig.add_bar(x=a.projected_on_hand, y=lab, orientation="h", name="Projected on hand",
+                marker_color=np.where(a.risk_flag, "#f6b3b3", "#c7c6f5"),
+                hovertemplate="%{y}<br>On hand %{x:,.0f}<extra></extra>")
+    fig.add_scatter(x=a.wkend_fcst + a.ss_units, y=lab, mode="markers", name="Weekend need (forecast + SS)",
+                    marker=dict(symbol="line-ns", size=20, line=dict(width=3, color=lib.INK)),
+                    hovertemplate="Need %{x:,.0f}<extra></extra>")
+    fig.update_layout(xaxis=dict(title="Units", showgrid=True), yaxis=dict(showgrid=False), bargap=0.3)
+    lib.chart(fig, 380, key="sp_tight")
+
+# ------------------------------------------------------------------ safety stock calculator
+lib.section("Safety-stock calculator", "SS = Z·σ·√LT per SKU-warehouse from daily demand. Change the service target "
+                                       "and lead times to see the inventory cost.", key="ssc",
+            export=ss, export_name="brewmetrics_safety_stock.csv")
+with st.container(border=True):
+    c0, c1_ = st.columns([1, 2.6], gap="large")
     with c0:
         svc = st.select_slider("Target service level", [0.80, 0.85, 0.90, 0.95, 0.975, 0.99, 0.995, 0.999], 0.95,
-                               format_func=lambda x: f"{x:.1%}")
+                               format_func=lambda x: f"{x:.1%}", key="ss_svc")
         z = NormalDist().inv_cdf(svc)
-        lt_mult = st.slider("Lead-time multiplier", 0.5, 2.0, 1.0, 0.1,
+        lt_mult = st.slider("Lead-time multiplier", 0.5, 2.0, 1.0, 0.1, key="ss_lt",
                             help="Stress-test slower supplier lead times.")
-        use_ltv = st.toggle("Include lead-time variability", value=False,
+        use_ltv = st.toggle("Include lead-time variability", value=False, key="ss_ltv",
                             help="SS = Z·√(LT·σd² + d̄²·σLT²) instead of Z·σd·√LT")
-        whs = st.multiselect("Warehouse", sorted(ss.warehouse_name.unique()), placeholder="All warehouses")
-        st.markdown(f"<span class='nb-pill'>Z = {z:.2f}</span>", unsafe_allow_html=True)
+        st.markdown(f"<span class='bm-pill'>Z = {z:.2f}</span><span class='bm-pill'>stockout risk "
+                    f"{1 - svc:.1%} per cycle</span>", unsafe_allow_html=True)
+    LT = ss.lead_time_days_mean * lt_mult
 
-    v = ss[ss.warehouse_name.isin(whs)] if whs else ss.copy()
-    LT = v.lead_time_days_mean * lt_mult
-    if use_ltv:
-        v = v.assign(ss_new=z * np.sqrt(LT * v.sd_daily_demand ** 2 + v.avg_daily_demand ** 2 *
-                                        (v.lead_time_days_sd * lt_mult) ** 2))
-    else:
-        v = v.assign(ss_new=z * v.sd_daily_demand * np.sqrt(LT))
-    v = v.assign(rop_new=v.avg_daily_demand * LT + v.ss_new,
-                 days_cover=lambda x: x.ss_new / x.avg_daily_demand.replace(0, np.nan))
-    base_total = (ss[ss.warehouse_name.isin(whs)] if whs else ss).ss_units.sum()
+    def ss_at(zz):
+        if use_ltv:
+            return zz * np.sqrt(LT * ss.sd_daily_demand ** 2 + ss.avg_daily_demand ** 2 * (ss.lead_time_days_sd * lt_mult) ** 2)
+        return zz * ss.sd_daily_demand * np.sqrt(LT)
 
-    with c1:
+    v = ss.assign(ss_new=ss_at(z))
+    v = v.assign(rop_new=v.avg_daily_demand * LT + v.ss_new, days_cover=v.ss_new / v.avg_daily_demand.replace(0, np.nan))
+    with c1_:
         kk = st.columns(3)
-        kk[0].metric("Total safety stock", f"{v.ss_new.sum():,.0f} units",
-                     lib.pct(v.ss_new.sum() / base_total - 1, sign=True) + " vs current plan", delta_color="off", border=True)
-        kk[1].metric("Avg cover held as buffer", f"{v.days_cover.mean():.1f} days", border=True)
-        kk[2].metric("Stockout risk", f"{1 - svc:.1%}", "per replenishment cycle", delta_color="off",
-                     delta_arrow="off", border=True)
-        with st.container(border=True):
-            curve = []
-            for sl in np.linspace(0.80, 0.999, 60):
-                zz = NormalDist().inv_cdf(sl)
-                if use_ltv:
-                    tot = (zz * np.sqrt(LT * v.sd_daily_demand ** 2 + v.avg_daily_demand ** 2 *
-                                        (v.lead_time_days_sd * lt_mult) ** 2)).sum()
-                else:
-                    tot = (zz * v.sd_daily_demand * np.sqrt(LT)).sum()
-                curve.append((sl, tot))
-            cv = pd.DataFrame(curve, columns=["service", "units"])
-            fig = go.Figure(go.Scatter(x=cv.service, y=cv.units, mode="lines", line=dict(color=lib.POS, width=2.5),
-                                       fill="tozeroy", fillcolor="rgba(37,125,224,0.08)",
-                                       hovertemplate="Service %{x:.1%}<br>%{y:,.0f} units<extra></extra>"))
-            fig.add_scatter(x=[svc], y=[v.ss_new.sum()], mode="markers", marker=dict(size=13, color=lib.NEG),
-                            hovertemplate="Selected %{x:.1%}: %{y:,.0f} units<extra></extra>")
-            fig.update_layout(title="The cost of service: total safety stock vs target service level",
-                              xaxis=dict(title="Cycle service level", tickformat=".0%", showgrid=True),
-                              yaxis=dict(title="Units", tickformat="~s"), showlegend=False)
-            lib.chart(fig, 300)
+        lib.kpi(kk[0], "Total safety stock", f"{v.ss_new.sum():,.0f} units",
+                f"{lib.pct(v.ss_new.sum() / ss.ss_units.sum() - 1, sign=True)} vs current plan", neutral=True)
+        lib.kpi(kk[1], "Average buffer", f"{v.days_cover.mean():.1f} days", "of demand", neutral=True)
+        lib.kpi(kk[2], "Reorder points", f"{v.rop_new.sum():,.0f} units", "sum across lines", neutral=True)
+        cv = pd.DataFrame([(sl, ss_at(NormalDist().inv_cdf(sl)).sum()) for sl in np.linspace(0.80, 0.999, 60)],
+                          columns=["service", "units"])
+        fig = go.Figure(go.Scatter(x=cv.service, y=cv.units, mode="lines", line=dict(color=lib.ACCENT, width=2.5),
+                                   fill="tozeroy", fillcolor="rgba(91,91,214,0.08)",
+                                   hovertemplate="Service %{x:.1%}<br>%{y:,.0f} units<extra></extra>"))
+        fig.add_scatter(x=[svc], y=[v.ss_new.sum()], mode="markers", marker=dict(size=13, color=lib.DOWN),
+                        hovertemplate="Selected %{x:.1%}: %{y:,.0f} units<extra></extra>")
+        fig.update_layout(xaxis=dict(title="Cycle service level", tickformat=".0%", showgrid=True),
+                          yaxis=dict(tickformat="~s"), showlegend=False, margin=dict(t=20))
+        st.markdown('<div class="bm-card-t">The cost of service</div><div class="bm-card-s">Total safety stock '
+                    'needed for each service target: the last points of service are the most expensive</div>',
+                    unsafe_allow_html=True)
+        lib.chart(fig, 250, key="sp_cos")
 
-    c2, c3 = st.columns([1.3, 1], gap="medium")
-    with c2, st.container(border=True):
-        tm = v.assign(units=v.ss_new.clip(lower=0.1))
-        fig = px.treemap(tm, path=[px.Constant("All warehouses"), "warehouse_name", "tier", "sku_name"], values="units",
-                         color="tier", color_discrete_map={**lib.TIER_COLORS, "(?)": "#e8ebef"}, maxdepth=3)
-        fig.update_traces(marker=dict(line=dict(color="white", width=2)), root_color="#f6f7f9",
-                          hovertemplate="<b>%{label}</b><br>%{value:,.0f} units<br>%{percentRoot:.1%} of total<extra></extra>")
-        fig.update_layout(title="Where the buffer sits: warehouse → tier (click a box for SKUs)", margin=dict(t=40))
-        lib.chart(fig, 420)
-    with c3, st.container(border=True):
-        sc = v.copy()
-        fig = px.scatter(sc, x="avg_daily_demand", y="sd_daily_demand", size="ss_new", color="tier",
-                         color_discrete_map=lib.TIER_COLORS, category_orders={"tier": lib.TIER_ORDER},
-                         hover_name="sku_name", custom_data=["warehouse_name", "ss_new", "rop_new"], size_max=28)
-        fig.update_traces(hovertemplate="<b>%{hovertext}</b><br>%{customdata[0]}<br>Demand %{x:.1f}/day · σ %{y:.1f}"
-                                        "<br>SS %{customdata[1]:,.0f} · ROP %{customdata[2]:,.0f}<extra></extra>",
-                          marker=dict(line=dict(width=1.5, color="white")))
-        fig.update_layout(title="Demand level vs volatility (bubble = safety stock)",
-                          xaxis=dict(title="Avg daily demand (units)", showgrid=True, type="log", dtick=1),
-                          yaxis=dict(title="σ daily demand", type="log", dtick=1))
-        lib.chart(fig, 420)
+c3, c4 = st.columns([1.3, 1], gap="small")
+with c3, lib.card("Where the buffer sits", "Safety stock by warehouse → tier → SKU (click a box to zoom)", key="tree"):
+    tm = v.assign(units=v.ss_new.clip(lower=0.1))
+    fig = px.treemap(tm, path=[px.Constant("All warehouses"), "warehouse_name", "tier", "sku_name"], values="units",
+                     color="tier", color_discrete_map={**lib.TIER_COLORS, "(?)": "#e2e2fb"}, maxdepth=3)
+    fig.update_traces(marker=dict(line=dict(color="white", width=2)), root_color="#f5f6f8",
+                      hovertemplate="<b>%{label}</b><br>%{value:,.0f} units<br>%{percentRoot:.1%} of total<extra></extra>")
+    fig.update_layout(margin=dict(t=4, l=0, r=0, b=0))
+    lib.chart(fig, 400, key="sp_tree")
+with c4, lib.card("Demand level vs volatility", "Bubble = safety stock; log scales", key="vol"):
+    fig = go.Figure()
+    for t in lib.TIER_ORDER:
+        d = v[v.tier == t]
+        if d.empty:
+            continue
+        fig.add_scatter(x=d.avg_daily_demand, y=d.sd_daily_demand, mode="markers", name=t, text=d.sku_name,
+                        customdata=np.c_[d.warehouse_name, d.ss_new, d.rop_new],
+                        marker=dict(color=lib.TIER_COLORS[t], size=np.clip(np.sqrt(d.ss_new) * 1.3, 6, 32), opacity=0.8,
+                                    line=dict(width=1.5, color="white")),
+                        hovertemplate="<b>%{text}</b><br>%{customdata[0]}<br>Demand %{x:.1f}/day · σ %{y:.1f}"
+                                      "<br>SS %{customdata[1]:,.0f} · ROP %{customdata[2]:,.0f}<extra></extra>")
+    fig.update_layout(xaxis=dict(title="Average daily demand (units)", type="log", showgrid=True, dtick=1),
+                      yaxis=dict(title="σ daily demand", type="log", dtick=1), legend=dict(traceorder="normal"))
+    lib.chart(fig, 400, key="sp_vol")
 
-    st.dataframe(v.sort_values("ss_new", ascending=False)[
-        ["warehouse_name", "sku_name", "tier", "avg_daily_demand", "sd_daily_demand", "lead_time_days_mean",
-         "ss_units", "ss_new", "rop_new", "days_cover"]], hide_index=True, height=300, column_config={
-        "warehouse_name": "Warehouse", "sku_name": "SKU", "tier": "Tier",
-        "avg_daily_demand": st.column_config.NumberColumn("d̄ / day", format="%.1f"),
-        "sd_daily_demand": st.column_config.NumberColumn("σ / day", format="%.1f"),
-        "lead_time_days_mean": st.column_config.NumberColumn("LT days", format="%.1f"),
-        "ss_units": st.column_config.NumberColumn("SS @95%", format="%.0f"),
-        "ss_new": st.column_config.NumberColumn("SS (scenario)", format="%.0f"),
-        "rop_new": st.column_config.NumberColumn("Reorder point", format="%.0f"),
-        "days_cover": st.column_config.NumberColumn("Buffer days", format="%.1f")})
+# ------------------------------------------------------------------ forecast
+lib.section("Forecast vs actual", "4-week same-weekday rolling average, aggregated to weeks. Naive = last week.",
+            key="fcs", sql=["feat.weekly_sku_demand"])
+g = fc.groupby("week")[["actual_units", "forecast_units", "naive_units"]].sum().reset_index()
+g = g[g.forecast_units > 0]
+if len(g) > 2 and g.actual_units.iloc[-1] < 0.6 * g.actual_units.iloc[:-1].median():
+    g = g.iloc[:-1]                                      # drop the partial final week
+g = g[g.week >= W.cur[0]] if len(g[g.week >= W.cur[0]]) > 4 else g
+wp = (g.actual_units - g.forecast_units).abs().sum() / g.actual_units.sum()
+wn = (g.actual_units - g.naive_units).abs().sum() / g.actual_units.sum()
+c5, c6 = st.columns([1.8, 1], gap="small")
+with c5, lib.card("Weekly demand", f"Weekly WAPE {wp:.1%} vs naive {wn:.1%} · FY2025 scoring window", key="fc",
+                  data=g) as slot:
+    with slot:
+        show_naive = st.toggle("Naive", key="fc_naive")
+    fig = go.Figure()
+    fig.add_scatter(x=g.week, y=g.forecast_units * 1.2, line=dict(width=0), hoverinfo="skip", showlegend=False)
+    fig.add_scatter(x=g.week, y=g.forecast_units * 0.8, line=dict(width=0), fill="tonexty",
+                    fillcolor="rgba(234,106,31,0.10)", name="±20% band", hoverinfo="skip")
+    fig.add_scatter(x=g.week, y=g.actual_units, name="Actual", line=dict(color=lib.ACCENT, width=2),
+                    hovertemplate="Actual %{y:,.0f}<extra></extra>")
+    fig.add_scatter(x=g.week, y=g.forecast_units, name="Forecast", line=dict(color=lib.SERIES[2], width=2, dash="dash"),
+                    hovertemplate="Forecast %{y:,.0f}<extra></extra>")
+    if show_naive:
+        fig.add_scatter(x=g.week, y=g.naive_units, name="Naive", line=dict(color="#94a3b8", width=1.5, dash="dot"),
+                        hovertemplate="Naive %{y:,.0f}<extra></extra>")
+    fig.update_layout(hovermode="x unified", yaxis=dict(tickformat="~s"), xaxis=dict(tickformat="%b %y"),
+                      legend=dict(traceorder="normal"))
+    lib.annotate(fig, ctx, lo=g.week.min(), hi=g.week.max())
+    lib.chart(fig, 360, key="sp_fc")
+err = fc.assign(err=fc.forecast_units - fc.actual_units).groupby("tier").agg(
+    ae=("err", lambda x: x.abs().sum()), e=("err", "sum"), a=("actual_units", "sum")).reindex(lib.TIER_ORDER).dropna()
+err["WAPE"], err["Bias"] = err.ae / err.a, err.e / err.a
+with c6, lib.card("Accuracy by tier", "Weekly WAPE and bias (forecast − actual)", key="acc", data=err.reset_index()):
+    fig = go.Figure()
+    fig.add_bar(x=err.index, y=err.WAPE, name="WAPE", marker_color=[lib.TIER_COLORS[t] for t in err.index],
+                text=[f"{x:.1%}" for x in err.WAPE], textposition="outside", textfont=dict(color=lib.INK2))
+    fig.add_bar(x=err.index, y=err.Bias, name="Bias", marker_color="#d5d8de",
+                text=[f"{x:+.1%}" for x in err.Bias], textposition="outside", textfont=dict(color=lib.INK2))
+    fig.update_layout(barmode="group", yaxis=dict(tickformat=".0%"))
+    lib.chart(fig, 360, key="sp_acc")
 
-# ================================================================== alerts
-with tab_alert:
-    snap = pd.to_datetime(so.snapshot_date.iloc[0]).strftime("%a %d %b %Y")
-    lib.callout(f"<b>Latest Thursday check: {snap}.</b> A line is flagged when projected on-hand + inbound < "
-                "Friday–Sunday forecast + safety stock. Gap = how many units short of that cover.")
-    st.write("")
-    c1, c2 = st.columns([1.25, 1], gap="medium")
-    with c1, st.container(border=True):
-        a = so.sort_values("gap_units", ascending=False).head(15)[::-1]
-        fig = go.Figure()
-        fig.add_bar(x=a.projected_on_hand, y=a.sku_name + " · " + a.warehouse_name.str.split().str[0],
-                    orientation="h", name="Projected on hand", marker_color="#b6d5f8")
-        fig.add_scatter(x=a.wkend_fcst + a.ss_units, y=a.sku_name + " · " + a.warehouse_name.str.split().str[0],
-                        mode="markers", name="Weekend forecast + SS",
-                        marker=dict(symbol="line-ns", size=18, line=dict(width=3, color=lib.NEG)))
-        fig.update_layout(title="Tightest 15 lines: stock vs weekend requirement",
-                          xaxis=dict(title="Units", showgrid=True), yaxis=dict(showgrid=False),
-                          margin=dict(l=8))
-        lib.chart(fig, 460)
-    with c2, st.container(border=True):
-        h = hist.copy()
-        h["snapshot_date"] = pd.to_datetime(h.snapshot_date)
-        hw = h.groupby([pd.Grouper(key="snapshot_date", freq="MS"), "warehouse_name"]).agg(
-            flags=("risk_flag", "sum"), short=("actual_weekend_short", "sum")).reset_index()
-        piv = hw.pivot(index="warehouse_name", columns="snapshot_date", values="flags").fillna(0)
-        fig = go.Figure(go.Heatmap(z=piv.values, x=piv.columns, y=piv.index, colorscale=["#fff4e5", "#f18a59", "#b3261e"],
-                                   xgap=2, ygap=2, colorbar=dict(title="flags", thickness=10, outlinewidth=0),
-                                   hovertemplate="%{y} · %{x|%b %Y}<br>%{z:.0f} Thursday flags<extra></extra>"))
-        fig.update_layout(title="Stockout flags per month and warehouse", xaxis=dict(showgrid=False, dtick="M3",
-                                                                                     tickformat="%b %y"),
-                          yaxis=dict(showgrid=False))
-        lib.chart(fig, 220)
-        bt = h.assign(hit=h.risk_flag & h.actual_weekend_short)
-        m = bt.groupby(pd.Grouper(key="snapshot_date", freq="QS")).agg(flags=("risk_flag", "sum"),
-                                                                       short=("actual_weekend_short", "sum"),
-                                                                       hit=("hit", "sum")).reset_index()
-        m["recall"] = m.hit / m.short.replace(0, np.nan)
-        fig = go.Figure(go.Bar(x=m.snapshot_date, y=m.recall, marker_color=lib.POS,
-                               text=[f"{x:.0%}" if pd.notna(x) else "" for x in m.recall], textposition="outside",
-                               hovertemplate="%{x|Q%q %Y}<br>caught %{y:.0%}<extra></extra>"))
-        fig.update_layout(title="Back-test: share of real shortfalls flagged, by quarter",
-                          yaxis=dict(tickformat=".0%", range=[0, 1.15]), xaxis=dict(dtick="M3", tickformat="%b %y"))
-        lib.chart(fig, 220)
-    st.dataframe(so[so.risk_flag].sort_values("gap_units", ascending=False)[
-        ["warehouse_name", "sku_name", "tier", "projected_on_hand", "wkend_fcst", "ss_units", "gap_units"]],
-        hide_index=True, column_config={
-            "warehouse_name": "Warehouse", "sku_name": "SKU", "tier": "Tier",
-            "projected_on_hand": st.column_config.NumberColumn("Projected on hand", format="%d"),
-            "wkend_fcst": st.column_config.NumberColumn("Fri–Sun forecast", format="%.0f"),
-            "ss_units": st.column_config.NumberColumn("Safety stock", format="%.0f"),
-            "gap_units": st.column_config.ProgressColumn("Gap (units)", format="%.0f", min_value=0,
-                                                         max_value=float(max(so.gap_units.max(), 1)))})
+# ------------------------------------------------------------------ back-test
+c7, c8 = st.columns([1.4, 1], gap="small")
+hw = hist.groupby([pd.Grouper(key="snapshot_date", freq="MS"), "warehouse_name"]).risk_flag.sum().reset_index()
+piv = hw.pivot(index="warehouse_name", columns="snapshot_date", values="risk_flag").fillna(0)
+with c7, lib.card("Stockout flags by month", "Thursday flags per warehouse", key="flags",
+                  data=piv.rename(columns=lambda c: c.strftime("%Y-%m")).reset_index()):
+    fig = go.Figure(go.Heatmap(z=piv.values, x=piv.columns, y=piv.index, colorscale=lib.HEAT[:5], xgap=3, ygap=3,
+                               showscale=False, hovertemplate="%{y} · %{x|%b %Y}<br>%{z:.0f} flags<extra></extra>"))
+    fig.update_layout(xaxis=dict(showgrid=False, tickformat="%b %y"), yaxis=dict(showgrid=False))
+    lib.chart(fig, 230, key="sp_flags")
+    lib.ramp_legend(lib.HEAT[:5], "Fewer flags", "More flags")
+bt = hist.assign(hit=hist.risk_flag & hist.actual_weekend_short)
+m = bt.groupby(pd.Grouper(key="snapshot_date", freq="QS")).agg(short=("actual_weekend_short", "sum"),
+                                                               hit=("hit", "sum")).reset_index()
+m["recall"] = m.hit / m.short.replace(0, np.nan)
+with c8, lib.card("Back-test by quarter", "Share of real weekend shortfalls flagged on Thursday", key="bt",
+                  data=m):
+    fig = go.Figure(go.Bar(x=m.snapshot_date, y=m.recall, marker_color=lib.ACCENT,
+                           text=[f"{x:.0%}" if pd.notna(x) else "" for x in m.recall], textposition="outside",
+                           textfont=dict(color=lib.INK2), hovertemplate="%{x|%b %Y}<br>caught %{y:.0%}<extra></extra>"))
+    fig.update_layout(yaxis=dict(tickformat=".0%", range=[0, 1.15]), xaxis=dict(tickformat="Q%q %y", dtick="M3"))
+    lib.chart(fig, 266, key="sp_bt")
 
-# ================================================================== forecast
-with tab_fc:
-    c0, c1, c2 = st.columns([1, 1.6, 1])
-    wh = c0.selectbox("Warehouse", ["All"] + sorted(fc.warehouse_name.unique()))
-    sku_opts = ["All SKUs"] + sorted(fc.sku_name.unique())
-    sku = c1.selectbox("SKU", sku_opts)
-    show_naive = c2.toggle("Show naive forecast", value=False)
-    f = fc
-    if wh != "All":
-        f = f[f.warehouse_name == wh]
-    if sku != "All SKUs":
-        f = f[f.sku_name == sku]
-    g = f.groupby("week")[["actual_units", "forecast_units", "naive_units"]].sum().reset_index()
-    g = g[g.forecast_units > 0]
-    wape = (g.actual_units - g.forecast_units).abs().sum() / g.actual_units.sum()
-    wape_n = (g.actual_units - g.naive_units).abs().sum() / g.actual_units.sum()
-    with st.container(border=True):
-        fig = go.Figure()
-        fig.add_scatter(x=g.week, y=g.forecast_units * 1.2, line=dict(width=0), hoverinfo="skip", showlegend=False)
-        fig.add_scatter(x=g.week, y=g.forecast_units * 0.8, line=dict(width=0), fill="tonexty",
-                        fillcolor="rgba(244,114,48,0.10)", name="±20% band", hoverinfo="skip")
-        fig.add_scatter(x=g.week, y=g.actual_units, name="Actual demand", line=dict(color=lib.POS, width=2),
-                        hovertemplate="Actual %{y:,.0f}<extra></extra>")
-        fig.add_scatter(x=g.week, y=g.forecast_units, name="4-week rolling forecast",
-                        line=dict(color=lib.SERIES[1], width=2, dash="dash"),
-                        hovertemplate="Forecast %{y:,.0f}<extra></extra>")
-        if show_naive:
-            fig.add_scatter(x=g.week, y=g.naive_units, name="Naive (last week)",
-                            line=dict(color="#9aa3ad", width=1.5, dash="dot"), hovertemplate="Naive %{y:,.0f}<extra></extra>")
-        fig.update_layout(title=f"Weekly units: forecast vs actual · WAPE {wape:.1%} (naive {wape_n:.1%})",
-                          hovermode="x unified", yaxis=dict(title=None, tickformat="~s"),
-                          xaxis=dict(dtick="M2", tickformat="%b %y"),
-                          )
-        fig.update_xaxes(rangeslider=dict(visible=True, thickness=0.06))
-        lib.chart(fig, 420)
-    with st.container(border=True):
-        err = f.assign(err=f.forecast_units - f.actual_units)
-        e = err.groupby("tier").apply(lambda x: pd.Series({
-            "WAPE": (x.err.abs().sum() / x.actual_units.sum()) if x.actual_units.sum() else np.nan,
-            "Bias": x.err.sum() / x.actual_units.sum() if x.actual_units.sum() else np.nan}),
-            include_groups=False).reset_index()
-        fig = go.Figure()
-        fig.add_bar(x=e.tier, y=e.WAPE, name="WAPE", marker_color=[lib.TIER_COLORS.get(t, lib.POS) for t in e.tier],
-                    text=[f"{x:.1%}" for x in e.WAPE], textposition="outside")
-        fig.add_bar(x=e.tier, y=e.Bias, name="Bias (forecast − actual)", marker_color="#d6dbe1",
-                    text=[f"{x:+.1%}" for x in e.Bias], textposition="outside")
-        fig.update_layout(title="Forecast accuracy by tier", barmode="group", yaxis=dict(tickformat=".0%"))
-        lib.chart(fig, 300)
+al = so[so.risk_flag].sort_values("gap_units", ascending=False)
+snap = pd.to_datetime(lib.load("stockout_latest").snapshot_date.iloc[0]).strftime("%a %d %b %Y")
+with lib.card("Weekend alert list", f"Latest Thursday check, {snap} · lines short of weekend forecast + safety stock",
+              key="alerts", data=al) as slot:
+    with slot:
+        st.markdown(f'<span class="bm-count">{len(al)} alerts</span>', unsafe_allow_html=True)
+    st.dataframe(al[["warehouse_name", "sku_name", "tier", "projected_on_hand", "wkend_fcst", "ss_units", "gap_units"]],
+                 hide_index=True, column_config={
+                     "warehouse_name": "Warehouse", "sku_name": st.column_config.TextColumn("SKU", width="large"),
+                     "tier": "Tier",
+                     "projected_on_hand": st.column_config.NumberColumn("Projected on hand", format="localized"),
+                     "wkend_fcst": st.column_config.NumberColumn("Fri–Sun forecast", format="%.0f"),
+                     "ss_units": st.column_config.NumberColumn("Safety stock", format="%.0f"),
+                     "gap_units": st.column_config.ProgressColumn("Gap (units)", format="%.0f", min_value=0,
+                                                                  max_value=float(max(so.gap_units.max(), 1)))})
+
+lib.insights([
+    f"**Fill rate {lib.pct(f_cur)}** in the {W.label} ({(f_a - f_b) * 100:+.2f} pts {W.vs}); "
+    f"{'above' if f_cur >= target else 'below'} the {target:.0%} target.",
+    f"**{int(so.risk_flag.sum())} SKU-warehouse lines** are flagged for the coming weekend; the biggest gap is "
+    f"{al.sku_name.iloc[0]} at {al.warehouse_name.iloc[0]} ({al.gap_units.iloc[0]:,.0f} units)." if len(al) else
+    "**No weekend alerts** for the lines in scope.",
+    f"**Moving from 95% to 99% service** would need {lib.pct(ss_at(NormalDist().inv_cdf(0.99)).sum() / ss_at(NormalDist().inv_cdf(0.95)).sum() - 1, sign=True)} more safety stock.",
+    f"**Forecast:** weekly WAPE {wp:.1%} vs {wn:.1%} for the naive last-week forecast.",
+])

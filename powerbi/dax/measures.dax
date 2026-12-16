@@ -68,6 +68,34 @@ fact_sales[PVM Mix] =
 fact_sales[PVM Check] =
     [PVM Volume] + [PVM Price] + [PVM Mix] - ( [Net Revenue] - [NR PY] )
 
+// [Revenue] format: $#,0.0"M"
+fact_sales[Net Revenue $M] =
+    DIVIDE ( [Net Revenue], 1000000 )
+
+// [Revenue] format: #,0
+fact_sales[Active Outlets] =
+    DISTINCTCOUNT ( fact_sales[outlet_id] )
+
+// [Revenue] format: $#,0
+fact_sales[Trade Spend] =
+    SUM ( fact_sales[discount_amt] )
+
+// [Revenue] format: 0.0%
+fact_sales[Trade Rate %] =
+    DIVIDE ( [Trade Spend], [Gross Revenue] )
+
+// [Supply] format: 0%
+fact_sales[Fill Rate Target] =
+    0.98
+
+// [Supply] format: 0%
+fact_sales[Fill Rate Axis Min] =
+    0.9
+
+// [Supply] format: 0%
+fact_sales[Fill Rate Axis Max] =
+    1
+
 // [PVM] format: $#,0
 fact_sales[PVM Value] =
     SWITCH ( SELECTEDVALUE ( pvm_step[Step] ), "Volume", [PVM Volume], "Mix", [PVM Mix], "Price", [PVM Price] )
@@ -87,6 +115,18 @@ churn_scores[High-Value At-Risk Outlets] =
 // [Churn] format: $#,0
 churn_scores[Revenue at Risk (annualised)] =
     SUM ( at_risk_outlets[nr_at_risk] )
+
+// [Churn] format: $#,0
+churn_scores[Revenue at Risk (scored)] =
+    SUM ( churn_scores[nr_at_risk] )
+
+// [Churn] format: $#,0
+churn_scores[NR 90d] =
+    SUM ( churn_scores[nr_90] )
+
+// [Churn] format: #,0
+churn_scores[At-Risk Outlets] =
+    CALCULATE ( COUNTROWS ( churn_scores ), churn_scores[risk_band] = "High" )
 
 // [Churn] format: 0.000
 feature_importance[Mean |SHAP|] =
@@ -155,6 +195,14 @@ discount_caps[Sim GM Change %] =
 // [What-If] format: 0%
 discount_caps[Break-even Discount Cap] =
     MIN ( discount_caps[breakeven_discount_cap] )
+
+// [What-If] format: 0%
+discount_caps[Axis Zero] =
+    0
+
+// [What-If] format: 0%
+discount_caps[Discount Axis Max] =
+    0.4
 
 // [Supply] format: #,0
 stockout_alerts[Stockout Alerts] =

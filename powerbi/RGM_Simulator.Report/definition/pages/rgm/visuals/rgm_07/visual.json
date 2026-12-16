@@ -2,37 +2,18 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "rgm_07",
   "position": {
-    "x": 644,
+    "x": 16,
     "y": 166,
     "z": 7000,
-    "width": 306,
-    "height": 270,
+    "width": 300,
+    "height": 276,
     "tabOrder": 7000
   },
   "visual": {
-    "visualType": "clusteredBarChart",
+    "visualType": "gauge",
     "drillFilterOtherVisuals": true,
     "query": {
       "queryState": {
-        "Category": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "elasticity"
-                    }
-                  },
-                  "Property": "tier"
-                }
-              },
-              "queryRef": "elasticity.tier",
-              "nativeQueryRef": "tier",
-              "displayName": "Tier"
-            }
-          ]
-        },
         "Y": {
           "projections": [
             {
@@ -40,30 +21,72 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "elasticity"
+                      "Entity": "discount_caps"
                     }
                   },
-                  "Property": "Estimated Elasticity"
+                  "Property": "Selected Discount"
                 }
               },
-              "queryRef": "elasticity.Estimated Elasticity",
-              "nativeQueryRef": "Estimated Elasticity",
-              "displayName": "Estimated"
-            },
+              "queryRef": "discount_caps.Selected Discount",
+              "nativeQueryRef": "Selected Discount",
+              "displayName": "Discount"
+            }
+          ]
+        },
+        "MinValue": {
+          "projections": [
             {
               "field": {
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "elasticity"
+                      "Entity": "discount_caps"
                     }
                   },
-                  "Property": "Planted Elasticity"
+                  "Property": "Axis Zero"
                 }
               },
-              "queryRef": "elasticity.Planted Elasticity",
-              "nativeQueryRef": "Planted Elasticity",
-              "displayName": "Planted truth"
+              "queryRef": "discount_caps.Axis Zero",
+              "nativeQueryRef": "Axis Zero",
+              "displayName": "Min"
+            }
+          ]
+        },
+        "MaxValue": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "discount_caps"
+                    }
+                  },
+                  "Property": "Discount Axis Max"
+                }
+              },
+              "queryRef": "discount_caps.Discount Axis Max",
+              "nativeQueryRef": "Discount Axis Max",
+              "displayName": "Max"
+            }
+          ]
+        },
+        "TargetValue": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "discount_caps"
+                    }
+                  },
+                  "Property": "Break-even Discount Cap"
+                }
+              },
+              "queryRef": "discount_caps.Break-even Discount Cap",
+              "nativeQueryRef": "Break-even Discount Cap",
+              "displayName": "Cap"
             }
           ]
         }
@@ -78,33 +101,23 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#257de0'"
+                      "Value": "'#5b5bd6'"
                     }
                   }
                 }
               }
-            }
-          },
-          "selector": {
-            "metadata": "elasticity.Estimated Elasticity"
-          }
-        },
-        {
-          "properties": {
-            "fill": {
+            },
+            "target": {
               "solid": {
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#b8c0ca'"
+                      "Value": "'#dc2626'"
                     }
                   }
                 }
               }
             }
-          },
-          "selector": {
-            "metadata": "elasticity.Planted Elasticity"
           }
         }
       ]
@@ -123,7 +136,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Price elasticity by tier'"
+                  "Value": "'Discount vs break-even cap'"
                 }
               }
             },
@@ -139,7 +152,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#191919'"
+                      "Value": "'#18181b'"
                     }
                   }
                 }
@@ -161,7 +174,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Estimated vs planted'"
+                  "Value": "'Needle = what-if discount · target = cap'"
                 }
               }
             },
@@ -177,7 +190,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#666666'"
+                      "Value": "'#5f6672'"
                     }
                   }
                 }

@@ -2,15 +2,15 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "supply_06",
   "position": {
-    "x": 16,
-    "y": 166,
+    "x": 1066,
+    "y": 72,
     "z": 6000,
-    "width": 640,
-    "height": 300,
+    "width": 202,
+    "height": 86,
     "tabOrder": 6000
   },
   "visual": {
-    "visualType": "tableEx",
+    "visualType": "card",
     "drillFilterOtherVisuals": true,
     "query": {
       "queryState": {
@@ -18,202 +18,31 @@
           "projections": [
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "stockout_alerts"
+                      "Entity": "forecast_weekly"
                     }
                   },
-                  "Property": "warehouse_name"
+                  "Property": "Naive WAPE"
                 }
               },
-              "queryRef": "stockout_alerts.warehouse_name",
-              "nativeQueryRef": "warehouse_name",
-              "displayName": "Warehouse"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "stockout_alerts"
-                    }
-                  },
-                  "Property": "sku_name"
-                }
-              },
-              "queryRef": "stockout_alerts.sku_name",
-              "nativeQueryRef": "sku_name",
-              "displayName": "SKU"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "stockout_alerts"
-                    }
-                  },
-                  "Property": "tier"
-                }
-              },
-              "queryRef": "stockout_alerts.tier",
-              "nativeQueryRef": "tier",
-              "displayName": "Tier"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "stockout_alerts"
-                    }
-                  },
-                  "Property": "projected_on_hand"
-                }
-              },
-              "queryRef": "stockout_alerts.projected_on_hand",
-              "nativeQueryRef": "projected_on_hand",
-              "displayName": "Projected on hand"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "stockout_alerts"
-                    }
-                  },
-                  "Property": "wkend_fcst"
-                }
-              },
-              "queryRef": "stockout_alerts.wkend_fcst",
-              "nativeQueryRef": "wkend_fcst",
-              "displayName": "Fri–Sun forecast"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "stockout_alerts"
-                    }
-                  },
-                  "Property": "ss_units"
-                }
-              },
-              "queryRef": "stockout_alerts.ss_units",
-              "nativeQueryRef": "ss_units",
-              "displayName": "Safety stock"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "stockout_alerts"
-                    }
-                  },
-                  "Property": "gap_units"
-                }
-              },
-              "queryRef": "stockout_alerts.gap_units",
-              "nativeQueryRef": "gap_units",
-              "displayName": "Gap"
+              "queryRef": "forecast_weekly.Naive WAPE",
+              "nativeQueryRef": "Naive WAPE",
+              "displayName": "Naive WAPE (weekly)"
             }
           ]
         }
-      },
-      "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Column": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "stockout_alerts"
-                  }
-                },
-                "Property": "gap_units"
-              }
-            },
-            "direction": "Descending"
-          }
-        ],
-        "isDefaultSort": false
       }
     },
-    "visualContainerObjects": {
-      "title": [
+    "objects": {
+      "categoryLabels": [
         {
           "properties": {
             "show": {
               "expr": {
                 "Literal": {
                   "Value": "true"
-                }
-              }
-            },
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Pre-weekend stockout alerts'"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "11D"
-                }
-              }
-            },
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#191919'"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      ],
-      "subTitle": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Latest Thursday check · sorted by gap'"
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "9D"
-                }
-              }
-            },
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#666666'"
-                    }
-                  }
                 }
               }
             }

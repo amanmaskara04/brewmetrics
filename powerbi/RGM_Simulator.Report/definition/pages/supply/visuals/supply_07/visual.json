@@ -2,37 +2,18 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
   "name": "supply_07",
   "position": {
-    "x": 664,
+    "x": 16,
     "y": 166,
     "z": 7000,
-    "width": 600,
-    "height": 300,
+    "width": 300,
+    "height": 276,
     "tabOrder": 7000
   },
   "visual": {
-    "visualType": "lineChart",
+    "visualType": "gauge",
     "drillFilterOtherVisuals": true,
     "query": {
       "queryState": {
-        "Category": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "forecast_weekly"
-                    }
-                  },
-                  "Property": "week"
-                }
-              },
-              "queryRef": "forecast_weekly.week",
-              "nativeQueryRef": "week",
-              "displayName": "Week"
-            }
-          ]
-        },
         "Y": {
           "projections": [
             {
@@ -40,34 +21,106 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "forecast_weekly"
+                      "Entity": "fact_sales"
                     }
                   },
-                  "Property": "Actual Units"
+                  "Property": "Fill Rate %"
                 }
               },
-              "queryRef": "forecast_weekly.Actual Units",
-              "nativeQueryRef": "Actual Units",
-              "displayName": "Actual"
-            },
+              "queryRef": "fact_sales.Fill Rate %",
+              "nativeQueryRef": "Fill Rate %",
+              "displayName": "Fill rate"
+            }
+          ]
+        },
+        "MinValue": {
+          "projections": [
             {
               "field": {
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "forecast_weekly"
+                      "Entity": "fact_sales"
                     }
                   },
-                  "Property": "Forecast Units (4-wk rolling)"
+                  "Property": "Fill Rate Axis Min"
                 }
               },
-              "queryRef": "forecast_weekly.Forecast Units (4-wk rolling)",
-              "nativeQueryRef": "Forecast Units (4-wk rolling)",
-              "displayName": "Forecast"
+              "queryRef": "fact_sales.Fill Rate Axis Min",
+              "nativeQueryRef": "Fill Rate Axis Min",
+              "displayName": "Min"
+            }
+          ]
+        },
+        "MaxValue": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_sales"
+                    }
+                  },
+                  "Property": "Fill Rate Axis Max"
+                }
+              },
+              "queryRef": "fact_sales.Fill Rate Axis Max",
+              "nativeQueryRef": "Fill Rate Axis Max",
+              "displayName": "Max"
+            }
+          ]
+        },
+        "TargetValue": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_sales"
+                    }
+                  },
+                  "Property": "Fill Rate Target"
+                }
+              },
+              "queryRef": "fact_sales.Fill Rate Target",
+              "nativeQueryRef": "Fill Rate Target",
+              "displayName": "Target"
             }
           ]
         }
       }
+    },
+    "objects": {
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#5b5bd6'"
+                    }
+                  }
+                }
+              }
+            },
+            "target": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#dc2626'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "visualContainerObjects": {
       "title": [
@@ -83,7 +136,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Weekly demand: forecast vs actual'"
+                  "Value": "'Service level'"
                 }
               }
             },
@@ -99,7 +152,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#191919'"
+                      "Value": "'#18181b'"
                     }
                   }
                 }
@@ -121,7 +174,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'All SKUs and warehouses, FY2025'"
+                  "Value": "'Fill rate vs 98% target'"
                 }
               }
             },
@@ -137,7 +190,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#666666'"
+                      "Value": "'#5f6672'"
                     }
                   }
                 }
