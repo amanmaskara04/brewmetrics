@@ -2,7 +2,7 @@ import streamlit as st
 
 import lib
 
-lib.hero("Method & data", "How this was built",
+lib.hero("Method & data", "How BrewMetrics was built",
          "An end-to-end growth-analytics stack: simulator → PostgreSQL star schema → SQL feature layer → "
          "Python models → Power BI and this app.")
 

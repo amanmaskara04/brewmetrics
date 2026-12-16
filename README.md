@@ -1,8 +1,8 @@
-# B2B Retail Churn & Revenue Growth Management (RGM) Simulator
+# BrewMetrics: B2B Retail Churn & Revenue Growth Management Simulator
 
 **Python · PostgreSQL · SQL (CTEs, window functions) · XGBoost · SHAP · statsmodels · Power BI (DAX, Power Query M, TMDL/PBIR) · Streamlit · Plotly**
 
-> **Live interactive app:** _Streamlit link added after deploy_ · **Power BI:** [screenshots below](#power-bi-dashboard) and the full `.pbip` project in [`powerbi/`](powerbi/)
+> **Live interactive app: [brewmetrics.streamlit.app](https://brewmetrics.streamlit.app/)** · **Power BI:** [screenshots below](#power-bi-dashboard) and the full `.pbip` project in [`powerbi/`](powerbi/)
 
 ![Streamlit app: commercial overview](docs/img/app_overview.png)
 
@@ -121,7 +121,7 @@ The same results are served as a public, light-themed Streamlit app ([app/](app/
 | **Real-data validation** | dunnhumby churn AUC, real elasticities with CIs, display/mailer lift, real PVM bridge, fade-before-silence curves |
 | **Method & data** | Pipeline, models and the data-honesty note |
 
-The app reads small pre-aggregated parquet files in `app/data/` (1.4 MB, exported by `python -m app.export_data`), so it runs on Streamlit Community Cloud's free tier without a database. Run it locally with `streamlit run app/streamlit_app.py`.
+The app reads small pre-aggregated parquet files in `app/data/` (1.4 MB, exported by `python -m src.export_app_data`), so it runs on Streamlit Community Cloud's free tier without a database. Run it locally with `streamlit run app/streamlit_app.py`.
 
 | Churn radar | What-If pricing simulator |
 |---|---|

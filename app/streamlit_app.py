@@ -4,7 +4,7 @@ Run locally:  streamlit run app/streamlit_app.py
 """
 import streamlit as st
 
-st.set_page_config(page_title="NorthBrew · Churn & RGM Simulator", page_icon="🍺", layout="wide",
+st.set_page_config(page_title="BrewMetrics · Churn & RGM Simulator", page_icon="🍺", layout="wide",
                    initial_sidebar_state="expanded")
 
 import lib  # noqa: E402  (after set_page_config)
@@ -26,9 +26,9 @@ pages = {
 nav = st.navigation(pages, position="sidebar", expanded=True)
 
 with st.sidebar:
-    st.markdown("### 🍺 NorthBrew Co.")
-    st.markdown('<div class="nb-side">B2B beverage churn &amp; Revenue Growth Management simulator. '
-                'NorthBrew is fictional; the B2B data is <b>simulated</b> with planted ground truth and '
+    st.markdown("### 🍺 BrewMetrics")
+    st.markdown('<div class="nb-side">B2B beverage churn &amp; Revenue Growth Management analytics for '
+                '<b>NorthBrew Co.</b>, a fictional brewer; the B2B data is <b>simulated</b> with planted ground truth and '
                 'calibrated on real dunnhumby retail data.</div>', unsafe_allow_html=True)
     st.link_button("View code on GitHub", lib.REPO, icon=":material/code:", width="stretch")
 
